@@ -171,4 +171,3 @@
         new ImageTrail();
     });
 }
-
