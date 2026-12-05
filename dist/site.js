@@ -1,4 +1,4 @@
-/*! Patrick Huijs 2027 site scripts v1.2.0. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-05 */
+/*! Patrick Huijs 2027 site scripts v1.2.1. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-05 */
 // 01-site.js
 try {
 /* SITE: Lenis smooth scroll synced with GSAP ScrollTrigger. Exposes window.lenis. Libraries load in Site settings > Head. Skipped with prefers-reduced-motion */
@@ -1526,8 +1526,8 @@ try {
   var config = {
     delay: 0.1,                                                   // matches the H1 blur reveal start
     text: { duration: 0.9, stagger: 0.08 },                       // eyebrow and grid text, lines sliding up
-    tiles: { start: 0.5, duration: 1, amount: 0.6, scale: 0.92, y: '1rem' },
-    logos: { offset: 0.2, duration: 0.9, blur: 'blur(10px)', scale: 1.06 },
+    tiles: { start: 0.5, duration: 1, amount: 0.4, scale: 0.97, y: '0rem' },
+    logos: { offset: 0.15, duration: 0.8, blur: 'blur(4px)', scale: 1 },
     gridText: { offset: 0.25 }                                    // text in a tile starts this long after the tiles
   };
 
