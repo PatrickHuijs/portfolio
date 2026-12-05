@@ -1322,7 +1322,7 @@ try {
 
 // 16-shader-bg.js
 try {
-/* SHADER BG: animated WebGL glow (orange flares on a dark base) drawn on a canvas that the script puts inside each [data-shader-bg] element. Used in the CTA section: .cta_shader sits over the background image inside section_bg and blends with mix-blend-mode screen (set natively on the class). Settings in CONFIG. Pauses off screen; static with prefers-reduced-motion. Hooks: [data-shader-bg] */
+/* SHADER BG: animated WebGL glow (orange flares on a dark base) drawn on a canvas that the script puts inside each [data-shader-bg] element. Used in the CTA section (.cta_shader over the background image, mix-blend-mode screen set natively on the class) and the problem section (.problem_shader in place of the mountain image, inside the parallax mover). Settings in CONFIG. Pauses off screen; static with prefers-reduced-motion. Hooks: [data-shader-bg] */
 (function(){
   var CONFIG = {"bg":"#0b0706","c1":"#a4522a","c2":"#d9582f","c3":"#a0301f","speed":0.74,"scale":1,"size":0.99,"warp":0,"intensity":0.61,"grain":0.055,"vignette":0.22,"rotation":-180,"offsetX":-0.59,"offsetY":0.06,"seed":0,"quality":0.55,"flares":5,"drift":0.95,"pulse":0.48,"spread":0.2};
   var ShaderBG = function ShaderBG(host, opts) {
