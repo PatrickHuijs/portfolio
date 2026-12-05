@@ -1,4 +1,4 @@
-/*! Patrick Huijs 2027 site scripts v1.0.0. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-05 */
+/*! Patrick Huijs 2027 site scripts v1.0.1. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-05 */
 // 01-site.js
 try {
 /* SITE: Lenis smooth scroll synced with GSAP ScrollTrigger. Exposes window.lenis. Libraries load in Site settings > Head. Skipped with prefers-reduced-motion */
@@ -1324,7 +1324,7 @@ try {
 try {
 /* SHADER BG: animated WebGL glow (orange flares on a dark base) drawn on a canvas that the script puts inside each [data-shader-bg] element. Used in the CTA section (.cta_shader over the background image, mix-blend-mode screen set natively on the class) and the problem section (.problem_shader in place of the mountain image, inside the parallax mover). Settings in CONFIG. Pauses off screen; static with prefers-reduced-motion. Hooks: [data-shader-bg] */
 (function(){
-  var CONFIG = {"bg":"#0b0706","c1":"#a4522a","c2":"#d9582f","c3":"#a0301f","speed":0.74,"scale":1,"size":0.99,"warp":0,"intensity":0.61,"grain":0.055,"vignette":0.22,"rotation":-180,"offsetX":-0.59,"offsetY":0.06,"seed":0,"quality":0.55,"flares":5,"drift":0.95,"pulse":0.48,"spread":0.2};
+  var CONFIG = {"bg":"#0b0706","c1":"#a4522a","c2":"#d9582f","c3":"#a0301f","speed":0.74,"scale":1,"size":0.99,"warp":0,"intensity":0.61,"grain":0.02,"vignette":0.22,"rotation":-180,"offsetX":-0.59,"offsetY":0.06,"seed":0,"quality":0.55,"flares":5,"drift":0.95,"pulse":0.48,"spread":0.2};
   var ShaderBG = function ShaderBG(host, opts) {
   var DEF = {bg:'#0b0706',c1:'#a4522a',c2:'#d9582f',c3:'#a0301f',speed:0.35,scale:1,size:0.9,warp:0.2,intensity:1.05,grain:0.035,vignette:0.35,rotation:0,offsetX:0,offsetY:0,seed:0,quality:0.6,flares:7,drift:0.5,pulse:0.4,spread:1,paused:false};
   var cfg = {}, k;
