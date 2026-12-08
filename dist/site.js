@@ -1,4 +1,4 @@
-/*! Patrick Huijs 2027 site scripts v1.7.0. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-08 */
+/*! Patrick Huijs 2027 site scripts v1.7.1. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-08 */
 // 00-logo-color.js
 try {
 /* LOGO COLOR: client logos are uploaded once, in black. This swaps each marked SVG image for the same SVG inline, with every fill and stroke set to currentColor, so the logo takes the text colour of its class (set natively in Webflow, hover and dark sections included). Mask and clip-path contents are left alone. The img's classes, alt text and size carry over. Runs first; window.phLogoColor resolves when all logos are swapped (the hero intro waits for it, max 1.5s). Hooks: img[data-logo-color] (put it on the logo image in each component or element). Without fetch or on an error the black image simply stays */
@@ -2167,7 +2167,7 @@ try {
 /* SCROLL HINT: a small "Keep scrolling" hint that fades in while a pinned part is on screen and fades out before it lets go. The hint's parent is the scroll track (e.g. the Problem sticky title wrap). The script sets [data-state="visible" | "hidden"] on the hint; the fade is a native opacity transition on its class, the visible state lives in the section's hidden embed. Hooks: [data-scroll-hint] */
 (function () {
   var config = {
-    start: 0.4, // show once the track's top passes this share of the viewport height (the title is pinned from there)
+    start: 0.7, // show once the track's top passes this share of the viewport height (just as the hint reaches its spot at the bottom)
     end: 1.15   // hide once the track's bottom comes within this many viewport heights (just before the title lets go)
   };
 

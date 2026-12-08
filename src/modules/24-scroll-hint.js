@@ -1,7 +1,7 @@
 /* SCROLL HINT: a small "Keep scrolling" hint that fades in while a pinned part is on screen and fades out before it lets go. The hint's parent is the scroll track (e.g. the Problem sticky title wrap). The script sets [data-state="visible" | "hidden"] on the hint; the fade is a native opacity transition on its class, the visible state lives in the section's hidden embed. Hooks: [data-scroll-hint] */
 (function () {
   var config = {
-    start: 0.4, // show once the track's top passes this share of the viewport height (the title is pinned from there)
+    start: 0.7, // show once the track's top passes this share of the viewport height (just as the hint reaches its spot at the bottom)
     end: 1.15   // hide once the track's bottom comes within this many viewport heights (just before the title lets go)
   };
 
