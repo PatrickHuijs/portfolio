@@ -6,7 +6,7 @@
     start: 0.7,  // track hint: show once the track's top passes this share of the viewport height (just as the hint reaches its spot at the bottom)
     end: 1.15,   // track hint: hide once the track's bottom comes within this many viewport heights (just before the title lets go)
     delay: 2000, // intro hint: ms after the page has loaded before it fades in
-    until: 0.95  // intro hint: hide once the until element's top passes this share of the viewport height
+    until: 0.5   // intro hint: hide once the until element's top passes this share of the viewport height (STICKY TITLE starts its first word at 40%)
   };
 
   function init() {

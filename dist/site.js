@@ -1,4 +1,4 @@
-/*! Patrick Huijs 2027 site scripts v1.8.0. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-08 */
+/*! Patrick Huijs 2027 site scripts v1.8.1. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-08 */
 // 00-logo-color.js
 try {
 /* LOGO COLOR: client logos are uploaded once, in black. This swaps each marked SVG image for the same SVG inline, with every fill and stroke set to currentColor, so the logo takes the text colour of its class (set natively in Webflow, hover and dark sections included). Mask and clip-path contents are left alone. The img's classes, alt text and size carry over. Runs first; window.phLogoColor resolves when all logos are swapped (the hero intro waits for it, max 1.5s). Hooks: img[data-logo-color] (put it on the logo image in each component or element). Without fetch or on an error the black image simply stays */
@@ -2172,7 +2172,7 @@ try {
     start: 0.7,  // track hint: show once the track's top passes this share of the viewport height (just as the hint reaches its spot at the bottom)
     end: 1.15,   // track hint: hide once the track's bottom comes within this many viewport heights (just before the title lets go)
     delay: 2000, // intro hint: ms after the page has loaded before it fades in
-    until: 0.95  // intro hint: hide once the until element's top passes this share of the viewport height
+    until: 0.5   // intro hint: hide once the until element's top passes this share of the viewport height (STICKY TITLE starts its first word at 40%)
   };
 
   function init() {
