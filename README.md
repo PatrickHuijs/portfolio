@@ -32,4 +32,4 @@ jsDelivr minifies `site.min.js` from `dist/site.js` automatically.
 
 ## Assets
 
-`assets/logos/`: client logos (cropped to the logo, fill `#7B766B`), taken from the old patrickhuijs.com. Only here so Webflow can import them by URL; the site uses the copies in its Webflow assets.
+`assets/logos/`: client logos (cropped to the logo, fill `#4E4A43`), taken from the old patrickhuijs.com. Only here so Webflow can import them by URL; the site uses the copies in its Webflow assets.
