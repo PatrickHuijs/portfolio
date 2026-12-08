@@ -1,9 +1,11 @@
-/* CASES MENU (tablet and mobile): the case logos scroll sideways (CSS snaps each logo to the left edge, scrollbar hidden). Tapping a logo, or swiping a case left or right, crossfades to that case instead of Webflow's hide-then-show tab switch, and slides its logo to the left so it is fully in view. The script sets [data-cases-mode="fade"] on the Tabs element; the CSS for it stacks the panes and fades them (hidden embed in the Client cases section). Without the script the native tabs keep working. Desktop is left to CASES WHEEL. Hooks: [data-cases="menu"] (the Tabs menu) */
+/* CASES MENU (tablet and mobile): the case logos scroll sideways (CSS snaps each logo to the left edge, scrollbar hidden). Tapping a logo, or swiping a case left or right, crossfades to that case instead of Webflow's hide-then-show tab switch while the case area glides to the new height, and slides its logo to the left so it is fully in view. The script sets [data-cases-mode="fade"] on the Tabs element; the CSS for it stacks the panes and fades them (hidden embed in the Client cases section). Without the script the native tabs keep working. Desktop is left to CASES WHEEL. Hooks: [data-cases="menu"] (the Tabs menu) */
 (function () {
   var config = {
     media: '(max-width: 991px)',
     swipe: 50,   // px a finger must travel sideways to count as a swipe
-    ratio: 1.5   // sideways travel must be this many times the vertical travel, so page scrolling is left alone
+    ratio: 1.5,  // sideways travel must be this many times the vertical travel, so page scrolling is left alone
+    duration: 0.6, // seconds for the height glide; keep equal to the crossfade in the section embed
+    ease: 'cubic-bezier(0.65, 0, 0.35, 1)'
   };
 
   function slice(list) {
@@ -33,7 +35,42 @@
         menu.scrollTo({ left: left, behavior: reduce.matches ? 'auto' : 'smooth' });
       }
 
+      // The case area glides from the old case's height to the new one while they crossfade
+      function glide(update) {
+        if (!content || reduce.matches) {
+          update();
+          return;
+        }
+        var from = content.offsetHeight;
+        clearTimeout(content._casesGlide);
+        content.style.transition = '';
+        content.style.height = '';
+        update();
+        var to = content.offsetHeight;
+        if (from === to) return;
+        content.style.height = from + 'px';
+        content.offsetHeight; // apply the start height before the transition
+        content.style.transition = 'height ' + config.duration + 's ' + config.ease;
+        content.style.height = to + 'px';
+        content._casesGlide = setTimeout(function () {
+          content.style.height = '';
+          content.style.transition = '';
+        }, config.duration * 1000 + 50);
+      }
+
       function activate(index, focus) {
+        if (index === currentIndex()) {
+          slideLogo(links[index]);
+          return;
+        }
+        glide(function () {
+          setClasses(index);
+        });
+        if (focus) links[index].focus({ preventScroll: true });
+        slideLogo(links[index]);
+      }
+
+      function setClasses(index) {
         links.forEach(function (link, i) {
           var on = i === index;
           link.classList.toggle('w--current', on);
@@ -42,8 +79,6 @@
           panes[i].classList.toggle('w--tab-active', on);
           panes[i].setAttribute('aria-hidden', on ? 'false' : 'true');
         });
-        if (focus) links[index].focus({ preventScroll: true });
-        slideLogo(links[index]);
       }
 
       // Fade mode on tablet and mobile; Webflow's inline fade styles would fight the crossfade, so they are cleared
