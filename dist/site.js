@@ -1,4 +1,4 @@
-/*! Patrick Huijs 2027 site scripts v1.3.2. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-08 */
+/*! Patrick Huijs 2027 site scripts v1.3.3. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-08 */
 // 00-logo-color.js
 try {
 /* LOGO COLOR: client logos are uploaded once, in black. This swaps each marked SVG image for the same SVG inline, with every fill and stroke set to currentColor, so the logo takes the text colour of its class (set natively in Webflow, hover and dark sections included). Mask and clip-path contents are left alone. The img's classes, alt text and size carry over. Runs first; window.phLogoColor resolves when all logos are swapped (the hero intro waits for it, max 1.5s). Hooks: img[data-logo-color] (put it on the logo image in each component or element). Without fetch or on an error the black image simply stays */
@@ -1874,4 +1874,54 @@ try {
 })();
 } catch (error) {
   console.error('[ph-site] 20-avatar-reveal.js', error);
+}
+
+// 21-nav-theme.js
+try {
+/* NAV THEME: the sticky nav turns light while a dark section sits behind it. Checks which section is under the vertical middle of the nav on every scroll frame and sets data-nav-theme="dark" | "light" on the nav. Hooks: [data-nav="bar"] (nav root), [data-nav-theme="dark"] on each dark section. State CSS lives in Global Custom Code > Nav; the colour transition is native on .nav_component */
+(function () {
+  function init() {
+    var nav = document.querySelector('[data-nav="bar" i]');
+    if (!nav) return;
+    var sections = Array.prototype.slice.call(document.querySelectorAll('[data-nav-theme="dark" i]'))
+      .filter(function (el) { return el !== nav; });
+
+    var state = '';
+    var ticking = false;
+
+    function check() {
+      ticking = false;
+      var bar = nav.getBoundingClientRect();
+      var y = bar.top + bar.height / 2;
+      var dark = sections.some(function (section) {
+        var r = section.getBoundingClientRect();
+        return r.top <= y && r.bottom >= y;
+      });
+      var next = dark ? 'dark' : 'light';
+      if (next !== state) {
+        state = next;
+        nav.setAttribute('data-nav-theme', state);
+      }
+    }
+
+    function request() {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(check);
+    }
+
+    window.addEventListener('scroll', request, { passive: true });
+    window.addEventListener('resize', request);
+    if (window.lenis && typeof window.lenis.on === 'function') window.lenis.on('scroll', check);
+    check();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+} catch (error) {
+  console.error('[ph-site] 21-nav-theme.js', error);
 }
