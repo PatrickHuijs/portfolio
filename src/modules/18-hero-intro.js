@@ -3,7 +3,7 @@
   var config = {
     delay: 0.1,                                                   // matches the H1 blur reveal start
     text: { duration: 0.9, stagger: 0.08 },                       // eyebrow and grid text, lines sliding up
-    tiles: { start: 0.5, duration: 1, amount: 0.4, scale: 0.97, y: '0rem' },
+    tiles: { start: 0.2, duration: 1.6, amount: 0.4, scale: 0.97, y: '0rem' },
     gridText: { offset: 0.25 }                                    // text in a tile starts this long after the tiles
   };
 

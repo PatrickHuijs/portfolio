@@ -1,4 +1,4 @@
-/*! Patrick Huijs 2027 site scripts v1.3.4. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-08 */
+/*! Patrick Huijs 2027 site scripts v1.3.5. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-08 */
 // 00-logo-color.js
 try {
 /* LOGO COLOR: client logos are uploaded once, in black. This swaps each marked SVG image for the same SVG inline, with every fill and stroke set to currentColor, so the logo takes the text colour of its class (set natively in Webflow, hover and dark sections included). Mask and clip-path contents are left alone. The img's classes, alt text and size carry over. Runs first; window.phLogoColor resolves when all logos are swapped (the hero intro waits for it, max 1.5s). Hooks: img[data-logo-color] (put it on the logo image in each component or element). Without fetch or on an error the black image simply stays */
@@ -1641,7 +1641,7 @@ try {
   var config = {
     delay: 0.1,                                                   // matches the H1 blur reveal start
     text: { duration: 0.9, stagger: 0.08 },                       // eyebrow and grid text, lines sliding up
-    tiles: { start: 0.5, duration: 1, amount: 0.4, scale: 0.97, y: '0rem' },
+    tiles: { start: 0.2, duration: 1.6, amount: 0.4, scale: 0.97, y: '0rem' },
     gridText: { offset: 0.25 }                                    // text in a tile starts this long after the tiles
   };
 
