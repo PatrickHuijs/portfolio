@@ -1,4 +1,4 @@
-/*! Patrick Huijs 2027 site scripts v1.4.0. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-08 */
+/*! Patrick Huijs 2027 site scripts v1.4.1. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-08 */
 // 00-logo-color.js
 try {
 /* LOGO COLOR: client logos are uploaded once, in black. This swaps each marked SVG image for the same SVG inline, with every fill and stroke set to currentColor, so the logo takes the text colour of its class (set natively in Webflow, hover and dark sections included). Mask and clip-path contents are left alone. The img's classes, alt text and size carry over. Runs first; window.phLogoColor resolves when all logos are swapped (the hero intro waits for it, max 1.5s). Hooks: img[data-logo-color] (put it on the logo image in each component or element). Without fetch or on an error the black image simply stays */
@@ -1910,7 +1910,7 @@ try {
 
 // 22-how-bar.js
 try {
-/* HOW IT WORKS BAR (tablet and mobile): a sticky bar at the bottom with the five steps. While scrolling the page, the step in view slides to the middle of the bar. The bar can also be swiped (CSS snaps each step to the middle); tapping a step scrolls to its card (ANCHOR OFFSET) and centers it in the bar. Webflow marks the step in view with w--current, which gives the active colour. Hooks: [data-how="bar"] (the scroller, its links point to #step-n). Snap and edge fade CSS live in the hidden embed at the top of the How it works section */
+/* HOW IT WORKS BAR (tablet and mobile): a sticky bar at the bottom with the five steps. While scrolling the page, the step in view slides to the middle of the bar. The bar can also be swiped (CSS snaps each step to the middle); tapping a step scrolls to its card (ANCHOR OFFSET) and centers it in the bar. The active step gets data-how-active="true", the same hook the desktop step list uses for its dark colour (CSS in the How it works section embed). Hooks: [data-how="bar"] (the scroller, its links point to #step-n). Snap and edge fade CSS live in the hidden embed at the top of the How it works section */
 (function () {
   var config = {
     pause: 1200, // ms after the visitor swipes or taps the bar before scrolling the page re-centers it again
@@ -1954,6 +1954,7 @@ try {
       active = next;
       links.forEach(function (link, index) {
         link.setAttribute('data-state', index === active ? 'active' : 'idle');
+        link.setAttribute('data-how-active', index === active ? 'true' : 'false');
       });
       if (Date.now() - touchedAt > config.pause) center(active);
     }
