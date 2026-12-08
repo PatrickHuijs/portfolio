@@ -1,4 +1,4 @@
-/*! Patrick Huijs 2027 site scripts v1.4.1. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-08 */
+/*! Patrick Huijs 2027 site scripts v1.5.0. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-08 */
 // 00-logo-color.js
 try {
 /* LOGO COLOR: client logos are uploaded once, in black. This swaps each marked SVG image for the same SVG inline, with every fill and stroke set to currentColor, so the logo takes the text colour of its class (set natively in Webflow, hover and dark sections included). Mask and clip-path contents are left alone. The img's classes, alt text and size carry over. Runs first; window.phLogoColor resolves when all logos are swapped (the hero intro waits for it, max 1.5s). Hooks: img[data-logo-color] (put it on the logo image in each component or element). Without fetch or on an error the black image simply stays */
@@ -1993,4 +1993,38 @@ try {
 })();
 } catch (error) {
   console.error('[ph-site] 22-how-bar.js', error);
+}
+
+// 23-cases-menu.js
+try {
+/* CASES MENU (tablet and mobile): the case logos scroll sideways (CSS snaps each logo to the left edge, scrollbar hidden). Tapping a logo opens its case (native Webflow Tabs) and slides that logo to the left so it is fully in view. Desktop is left to CASES WHEEL. Hooks: [data-cases="menu"] (the Tabs menu). Snap CSS lives in the hidden embed in the Client cases section */
+(function () {
+  var config = {
+    media: '(max-width: 991px)'
+  };
+
+  function init() {
+    var mq = window.matchMedia(config.media);
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    document.querySelectorAll('[data-cases="menu" i]').forEach(function (menu) {
+      if (menu.dataset.casesMenuInit) return;
+      menu.dataset.casesMenuInit = 'true';
+
+      menu.addEventListener('click', function (event) {
+        if (!mq.matches) return;
+        var link = event.target.closest ? event.target.closest('.w-tab-link') : null;
+        if (!link || !menu.contains(link)) return;
+        var left = menu.scrollLeft + link.getBoundingClientRect().left - menu.getBoundingClientRect().left;
+        menu.scrollTo({ left: left, behavior: reduce.matches ? 'auto' : 'smooth' });
+      });
+    });
+  }
+
+  // Run after Webflow's own tabs setup
+  window.Webflow = window.Webflow || [];
+  window.Webflow.push(init);
+})();
+} catch (error) {
+  console.error('[ph-site] 23-cases-menu.js', error);
 }
