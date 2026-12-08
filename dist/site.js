@@ -1,4 +1,4 @@
-/*! Patrick Huijs 2027 site scripts v1.3.1. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-08 */
+/*! Patrick Huijs 2027 site scripts v1.3.2. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-08 */
 // 00-logo-color.js
 try {
 /* LOGO COLOR: client logos are uploaded once, in black. This swaps each marked SVG image for the same SVG inline, with every fill and stroke set to currentColor, so the logo takes the text colour of its class (set natively in Webflow, hover and dark sections included). Mask and clip-path contents are left alone. The img's classes, alt text and size carry over. Runs first; window.phLogoColor resolves when all logos are swapped (the hero intro waits for it, max 1.5s). Hooks: img[data-logo-color] (put it on the logo image in each component or element). Without fetch or on an error the black image simply stays */
@@ -504,7 +504,7 @@ try {
 
 // 08-parallax-images.js
 try {
-/* PARALLAX IMAGES. Hooks: [data-img-parallax="trigger"] with [data-animation="true"], child [data-img-parallax="target"]; optional [data-parallax] strength in % (default 9), [data-direction="reverse"] */
+/* PARALLAX IMAGES. Hooks: [data-img-parallax="trigger"] with [data-animation="true"], child [data-img-parallax="target"]; optional [data-parallax] strength in % (default 9), [data-direction="reverse"]. Reveal mode (used in the CTA: the gradient slides out from under the section above): set [data-parallax-from] and [data-parallax-to] (y in % of the target, e.g. -33 and 0) and optionally [data-parallax-end] (ScrollTrigger end, default "bottom top"; "top top" = done when the section reaches the top) */
 (function () {
   function isOn(value) {
     return ['true', 'yes', '1'].indexOf((value || '').trim().toLowerCase()) !== -1;
@@ -522,16 +522,23 @@ try {
 
       var strength = parseFloat(trigger.getAttribute('data-parallax')) || 9;
       var direction = (trigger.getAttribute('data-direction') || '').trim().toLowerCase() === 'reverse' ? -1 : 1;
+      var from = parseFloat(trigger.getAttribute('data-parallax-from'));
+      var to = parseFloat(trigger.getAttribute('data-parallax-to'));
+      if (isNaN(from) || isNaN(to)) {
+        from = strength * direction;
+        to = -strength * direction;
+      }
+      var end = (trigger.getAttribute('data-parallax-end') || 'bottom top').trim();
 
       gsap.fromTo(target,
-        { y: (strength * direction) + '%' },
+        { y: from + '%' },
         {
-          y: (-strength * direction) + '%',
+          y: to + '%',
           ease: 'none',
           scrollTrigger: {
             trigger: trigger,
             start: 'top bottom',
-            end: 'bottom top',
+            end: end,
             scrub: true,
             invalidateOnRefresh: true
           }

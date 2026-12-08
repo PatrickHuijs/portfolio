@@ -1,4 +1,4 @@
-/* PARALLAX IMAGES. Hooks: [data-img-parallax="trigger"] with [data-animation="true"], child [data-img-parallax="target"]; optional [data-parallax] strength in % (default 9), [data-direction="reverse"] */
+/* PARALLAX IMAGES. Hooks: [data-img-parallax="trigger"] with [data-animation="true"], child [data-img-parallax="target"]; optional [data-parallax] strength in % (default 9), [data-direction="reverse"]. Reveal mode (used in the CTA: the gradient slides out from under the section above): set [data-parallax-from] and [data-parallax-to] (y in % of the target, e.g. -33 and 0) and optionally [data-parallax-end] (ScrollTrigger end, default "bottom top"; "top top" = done when the section reaches the top) */
 (function () {
   function isOn(value) {
     return ['true', 'yes', '1'].indexOf((value || '').trim().toLowerCase()) !== -1;
@@ -16,16 +16,23 @@
 
       var strength = parseFloat(trigger.getAttribute('data-parallax')) || 9;
       var direction = (trigger.getAttribute('data-direction') || '').trim().toLowerCase() === 'reverse' ? -1 : 1;
+      var from = parseFloat(trigger.getAttribute('data-parallax-from'));
+      var to = parseFloat(trigger.getAttribute('data-parallax-to'));
+      if (isNaN(from) || isNaN(to)) {
+        from = strength * direction;
+        to = -strength * direction;
+      }
+      var end = (trigger.getAttribute('data-parallax-end') || 'bottom top').trim();
 
       gsap.fromTo(target,
-        { y: (strength * direction) + '%' },
+        { y: from + '%' },
         {
-          y: (-strength * direction) + '%',
+          y: to + '%',
           ease: 'none',
           scrollTrigger: {
             trigger: trigger,
             start: 'top bottom',
-            end: 'bottom top',
+            end: end,
             scrub: true,
             invalidateOnRefresh: true
           }
