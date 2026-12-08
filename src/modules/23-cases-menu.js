@@ -1,10 +1,14 @@
-/* CASES MENU (tablet and mobile): the case logos scroll sideways (CSS snaps each logo to the left edge, scrollbar hidden). Tapping a logo opens its case (native Webflow Tabs) and slides that logo to the left so it is fully in view. Swiping a case left or right opens the next or previous case, the same way as tapping its logo. Desktop is left to CASES WHEEL. Hooks: [data-cases="menu"] (the Tabs menu); the case panes are the Tabs content of the same Tabs element. Snap CSS lives in the hidden embed in the Client cases section */
+/* CASES MENU (tablet and mobile): the case logos scroll sideways (CSS snaps each logo to the left edge, scrollbar hidden). Tapping a logo, or swiping a case left or right, crossfades to that case instead of Webflow's hide-then-show tab switch, and slides its logo to the left so it is fully in view. The script sets [data-cases-mode="fade"] on the Tabs element; the CSS for it stacks the panes and fades them (hidden embed in the Client cases section). Without the script the native tabs keep working. Desktop is left to CASES WHEEL. Hooks: [data-cases="menu"] (the Tabs menu) */
 (function () {
   var config = {
     media: '(max-width: 991px)',
     swipe: 50,   // px a finger must travel sideways to count as a swipe
     ratio: 1.5   // sideways travel must be this many times the vertical travel, so page scrolling is left alone
   };
+
+  function slice(list) {
+    return Array.prototype.slice.call(list);
+  }
 
   function init() {
     var mq = window.matchMedia(config.media);
@@ -14,19 +18,78 @@
       if (menu.dataset.casesMenuInit) return;
       menu.dataset.casesMenuInit = 'true';
 
-      var links = Array.prototype.slice.call(menu.querySelectorAll('.w-tab-link'));
       var tabs = menu.closest('.w-tabs');
       var content = tabs ? tabs.querySelector('.w-tab-content') : null;
+      var links = slice(menu.querySelectorAll('.w-tab-link'));
+      var panes = content ? slice(content.querySelectorAll(':scope > .w-tab-pane')) : [];
+      if (!tabs || links.length < 2 || links.length !== panes.length) return;
 
-      menu.addEventListener('click', function (event) {
-        if (!mq.matches) return;
-        var link = event.target.closest ? event.target.closest('.w-tab-link') : null;
-        if (!link || !menu.contains(link)) return;
+      function currentIndex() {
+        return links.findIndex(function (link) { return link.classList.contains('w--current'); });
+      }
+
+      function slideLogo(link) {
         var left = menu.scrollLeft + link.getBoundingClientRect().left - menu.getBoundingClientRect().left;
         menu.scrollTo({ left: left, behavior: reduce.matches ? 'auto' : 'smooth' });
-      });
+      }
 
-      if (!content || links.length < 2) return;
+      function activate(index, focus) {
+        links.forEach(function (link, i) {
+          var on = i === index;
+          link.classList.toggle('w--current', on);
+          link.setAttribute('aria-selected', on ? 'true' : 'false');
+          link.setAttribute('tabindex', on ? '0' : '-1');
+          panes[i].classList.toggle('w--tab-active', on);
+          panes[i].setAttribute('aria-hidden', on ? 'false' : 'true');
+        });
+        if (focus) links[index].focus({ preventScroll: true });
+        slideLogo(links[index]);
+      }
+
+      // Fade mode on tablet and mobile; Webflow's inline fade styles would fight the crossfade, so they are cleared
+      function setMode() {
+        if (mq.matches) {
+          tabs.setAttribute('data-cases-mode', 'fade');
+          panes.forEach(function (pane) {
+            pane.style.opacity = '';
+            pane.style.transition = '';
+          });
+        } else {
+          tabs.removeAttribute('data-cases-mode');
+          panes.forEach(function (pane) { pane.removeAttribute('aria-hidden'); });
+        }
+      }
+      setMode();
+      if (mq.addEventListener) mq.addEventListener('change', setMode);
+
+      // Taps and arrow keys on the logos switch the case here instead of in Webflow's tabs script
+      tabs.addEventListener('click', function (event) {
+        if (!mq.matches) return;
+        var link = event.target.closest ? event.target.closest('.w-tab-link') : null;
+        var index = link ? links.indexOf(link) : -1;
+        if (index === -1) return;
+        event.preventDefault();
+        event.stopPropagation();
+        activate(index, false);
+      }, true);
+
+      tabs.addEventListener('keydown', function (event) {
+        if (!mq.matches) return;
+        var link = event.target.closest ? event.target.closest('.w-tab-link') : null;
+        var index = link ? links.indexOf(link) : -1;
+        if (index === -1) return;
+        var next;
+        if (event.key === 'ArrowRight') next = Math.min(links.length - 1, index + 1);
+        else if (event.key === 'ArrowLeft') next = Math.max(0, index - 1);
+        else if (event.key === 'Home') next = 0;
+        else if (event.key === 'End') next = links.length - 1;
+        else return;
+        event.preventDefault();
+        event.stopPropagation();
+        activate(next, true);
+      }, true);
+
+      if (!content) return;
       var startX = 0;
       var startY = 0;
       var tracking = false;
@@ -45,10 +108,10 @@
         var dx = touch.clientX - startX;
         var dy = touch.clientY - startY;
         if (Math.abs(dx) < config.swipe || Math.abs(dx) < Math.abs(dy) * config.ratio) return;
-        var current = links.findIndex(function (link) { return link.classList.contains('w--current'); });
+        var current = currentIndex();
         var next = current + (dx < 0 ? 1 : -1);
         if (current === -1 || next < 0 || next >= links.length) return;
-        links[next].click(); // native tab switch; the click also slides the logo into view above
+        activate(next, false);
       }, { passive: true });
 
       content.addEventListener('touchcancel', function () {
