@@ -1,4 +1,4 @@
-/*! Patrick Huijs 2027 site scripts v1.2.2. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-08 */
+/*! Patrick Huijs 2027 site scripts v1.2.3. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-08 */
 // 01-site.js
 try {
 /* SITE: Lenis smooth scroll synced with GSAP ScrollTrigger. Exposes window.lenis. Libraries load in Site settings > Head. Skipped with prefers-reduced-motion */
@@ -1528,7 +1528,7 @@ try {
 
 // 18-hero-intro.js
 try {
-/* HERO INTRO (home hero, runs once on load): the eyebrow slides up out of a mask; the logo grid builds as a diagonal wave from the top left (each tile scales up slightly and fades in), each logo lands a beat after its tile going from blurred to sharp (same motion as the H1 blur reveal), and the text in the grid slides up out of a mask with its tile. The H1 runs its own blur reveal (TEXT SPLIT). Hooks: [data-hero-intro="text"] (lines slide up), [data-hero-intro="grid"] (its children are the tiles; the img in each tile is the logo). Hide-before-load CSS lives in the hidden embed at the top of the home hero section. Without GSAP or with reduced motion everything shows at once */
+/* HERO INTRO (home hero, runs once on load): the eyebrow slides up out of a mask; the logo grid builds as a diagonal wave from the top left (each tile scales up slightly and fades in), each logo lands a beat after its tile going from blurred to sharp (same motion as the H1 blur reveal), and the text in the grid slides up out of a mask with its tile. The H1 runs its own blur reveal (TEXT SPLIT). Hooks: [data-hero-intro="text"] (lines slide up), [data-hero-intro="grid"] (its children are the tiles, also through a display: contents slot wrapper; the img in each tile is the logo). Hide-before-load CSS lives in the hidden embed at the top of the home hero section. Without GSAP or with reduced motion everything shows at once */
 (function () {
   var config = {
     delay: 0.1,                                                   // matches the H1 blur reveal start
@@ -1549,7 +1549,17 @@ try {
     if (document.documentElement.dataset.heroIntroInit) return;
     document.documentElement.dataset.heroIntroInit = 'true';
 
-    var tiles = grid ? slice(grid.children) : [];
+    // Tiles are the grid's children; a slot wrapper with display: contents (Logo grid component) is looked through
+    var tiles = [];
+    if (grid) {
+      slice(grid.children).forEach(function (child) {
+        if (getComputedStyle(child).display === 'contents') {
+          tiles = tiles.concat(slice(child.children));
+        } else {
+          tiles.push(child);
+        }
+      });
+    }
     var logos = [];
     tiles.forEach(function (tile) {
       var img = tile.querySelector('img');
