@@ -32,4 +32,6 @@ jsDelivr minifies `site.min.js` from `dist/site.js` automatically.
 
 ## Assets
 
+`assets/logos-framed/`: client logos in Patrick's 300x200 frames (optically balanced), fill `#4E4A43`, used in the home hero logo grid.
+
 `assets/logos/`: client logos (cropped to the logo, fill `#4E4A43`), taken from the old patrickhuijs.com. Only here so Webflow can import them by URL; the site uses the copies in its Webflow assets.
