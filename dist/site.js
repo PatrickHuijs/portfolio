@@ -1,4 +1,4 @@
-/*! Patrick Huijs 2027 site scripts v1.3.3. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-08 */
+/*! Patrick Huijs 2027 site scripts v1.3.4. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-08 */
 // 00-logo-color.js
 try {
 /* LOGO COLOR: client logos are uploaded once, in black. This swaps each marked SVG image for the same SVG inline, with every fill and stroke set to currentColor, so the logo takes the text colour of its class (set natively in Webflow, hover and dark sections included). Mask and clip-path contents are left alone. The img's classes, alt text and size carry over. Runs first; window.phLogoColor resolves when all logos are swapped (the hero intro waits for it, max 1.5s). Hooks: img[data-logo-color] (put it on the logo image in each component or element). Without fetch or on an error the black image simply stays */
@@ -1636,13 +1636,12 @@ try {
 
 // 18-hero-intro.js
 try {
-/* HERO INTRO (home hero, runs once on load): the eyebrow slides up out of a mask; the logo grid builds as a diagonal wave from the top left (each tile scales up slightly and fades in), each logo lands a beat after its tile going from blurred to sharp (same motion as the H1 blur reveal), and the text in the grid slides up out of a mask with its tile. The H1 runs its own blur reveal (TEXT SPLIT). Hooks: [data-hero-intro="text"] (lines slide up), [data-hero-intro="grid"] (its children are the tiles, also through a display: contents slot wrapper; the logo in each tile is its [data-logo-color] SVG or img; waits for window.phLogoColor). Hide-before-load CSS lives in the hidden embed at the top of the home hero section. Without GSAP or with reduced motion everything shows at once */
+/* HERO INTRO (home hero, runs once on load): the eyebrow slides up out of a mask; the logo grid builds as a diagonal wave from the top left (each tile scales up slightly and fades in, its logo moves with it, no separate logo blur), and the text in the grid slides up out of a mask with its tile. The H1 runs its own blur reveal (TEXT SPLIT). Hooks: [data-hero-intro="text"] (lines slide up), [data-hero-intro="grid"] (its children are the tiles, also through a display: contents slot wrapper; waits for window.phLogoColor so the logos are already recoloured). Hide-before-load CSS lives in the hidden embed at the top of the home hero section. Without GSAP or with reduced motion everything shows at once */
 (function () {
   var config = {
     delay: 0.1,                                                   // matches the H1 blur reveal start
     text: { duration: 0.9, stagger: 0.08 },                       // eyebrow and grid text, lines sliding up
     tiles: { start: 0.5, duration: 1, amount: 0.4, scale: 0.97, y: '0rem' },
-    logos: { offset: 0.15, duration: 0.8, blur: 'blur(4px)', scale: 1 },
     gridText: { offset: 0.25 }                                    // text in a tile starts this long after the tiles
   };
 
@@ -1668,11 +1667,6 @@ try {
         }
       });
     }
-    var logos = [];
-    tiles.forEach(function (tile) {
-      var img = tile.querySelector('[data-logo-color], img');
-      if (img) logos.push(img);
-    });
 
     function showAll() {
       texts.concat(tiles).forEach(function (el) {
@@ -1724,18 +1718,6 @@ try {
       }, tilesAt);
     }
 
-    // Logos: each one lands a beat after its tile, blurred to sharp
-    if (logos.length) {
-      tl.from(logos, {
-        opacity: 0,
-        scale: config.logos.scale,
-        filter: config.logos.blur,
-        duration: config.logos.duration,
-        ease: 'power3.out',
-        stagger: { grid: 'auto', from: 'start', amount: config.tiles.amount },
-        clearProps: 'transform,opacity,filter'
-      }, tilesAt + config.logos.offset);
-    }
   }
 
   function start() {
