@@ -1,4 +1,4 @@
-/*! Patrick Huijs 2027 site scripts v1.2.1. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-05 */
+/*! Patrick Huijs 2027 site scripts v1.2.2. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-08 */
 // 01-site.js
 try {
 /* SITE: Lenis smooth scroll synced with GSAP ScrollTrigger. Exposes window.lenis. Libraries load in Site settings > Head. Skipped with prefers-reduced-motion */
@@ -744,7 +744,7 @@ try {
 
 // 11-sticky-title.js
 try {
-/* STICKY TITLE (based on Osmo Supply: Sticky Title Scroll Effect): stacked headings in a sticky container appear word by word while scrolling, each word sliding in from the left and fading from blurred to sharp (same motion as the blog H1). Every heading except the last disappears again from the end before the next one comes in. Hooks: [data-sticky-title="wrap"] (tall scroll area holding a sticky container), [data-sticky-title="heading"] (the heading itself, or a wrapper around a Heading component). Stacked headings are hidden by the CSS in Global Custom Code > Basics */
+/* STICKY TITLE (based on Osmo Supply: Sticky Title Scroll Effect): stacked headings in a sticky container appear word by word while scrolling, each word sliding in from the left and fading from blurred to sharp (same motion as the blog H1). Every heading except the last disappears again from the end before the next one comes in. Hooks: [data-sticky-title="wrap"] (tall scroll area holding a sticky container), [data-sticky-title="heading"] (the heading itself, or a wrapper around a Heading component). All headings are hidden by the CSS in Global Custom Code > Basics until this script has split them, so the first heading does not flash on load */
 (function () {
   var config = {
     revealDuration: 0.7,
@@ -759,7 +759,14 @@ try {
   function initStickyTitleScroll() {
     var wraps = document.querySelectorAll('[data-sticky-title="wrap" i]');
     if (!wraps.length) return;
-    if (!window.gsap || !window.ScrollTrigger || !window.SplitText) return;
+
+    // No libraries: never leave the headings hidden (the CSS hides them until this script runs)
+    if (!window.gsap || !window.ScrollTrigger || !window.SplitText) {
+      document.querySelectorAll('[data-sticky-title="heading" i]').forEach(function (heading) {
+        heading.style.visibility = 'visible';
+      });
+      return;
+    }
 
     gsap.registerPlugin(ScrollTrigger, SplitText);
 

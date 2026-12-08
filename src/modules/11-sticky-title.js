@@ -1,4 +1,4 @@
-/* STICKY TITLE (based on Osmo Supply: Sticky Title Scroll Effect): stacked headings in a sticky container appear word by word while scrolling, each word sliding in from the left and fading from blurred to sharp (same motion as the blog H1). Every heading except the last disappears again from the end before the next one comes in. Hooks: [data-sticky-title="wrap"] (tall scroll area holding a sticky container), [data-sticky-title="heading"] (the heading itself, or a wrapper around a Heading component). Stacked headings are hidden by the CSS in Global Custom Code > Basics */
+/* STICKY TITLE (based on Osmo Supply: Sticky Title Scroll Effect): stacked headings in a sticky container appear word by word while scrolling, each word sliding in from the left and fading from blurred to sharp (same motion as the blog H1). Every heading except the last disappears again from the end before the next one comes in. Hooks: [data-sticky-title="wrap"] (tall scroll area holding a sticky container), [data-sticky-title="heading"] (the heading itself, or a wrapper around a Heading component). All headings are hidden by the CSS in Global Custom Code > Basics until this script has split them, so the first heading does not flash on load */
 (function () {
   var config = {
     revealDuration: 0.7,
@@ -13,7 +13,14 @@
   function initStickyTitleScroll() {
     var wraps = document.querySelectorAll('[data-sticky-title="wrap" i]');
     if (!wraps.length) return;
-    if (!window.gsap || !window.ScrollTrigger || !window.SplitText) return;
+
+    // No libraries: never leave the headings hidden (the CSS hides them until this script runs)
+    if (!window.gsap || !window.ScrollTrigger || !window.SplitText) {
+      document.querySelectorAll('[data-sticky-title="heading" i]').forEach(function (heading) {
+        heading.style.visibility = 'visible';
+      });
+      return;
+    }
 
     gsap.registerPlugin(ScrollTrigger, SplitText);
 
