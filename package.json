@@ -1,6 +1,6 @@
 {
   "name": "patrickhuijs-2027",
-  "version": "1.2.5",
+  "version": "1.3.0",
   "private": true,
   "description": "Site scripts for the Patrick Huijs 2027 Webflow site, served via jsDelivr",
   "type": "module",
