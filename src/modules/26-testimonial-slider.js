@@ -1,7 +1,7 @@
 /* TESTIMONIAL SLIDER: the testimonial card on the Book a call page switches between its slides on its own. The card and its background stay, only the content crossfades (CSS on .book_slide, the .is-active combo shows one slide). A ring in the bottom right corner fills while a slide is up, then the next one shows; hovering the card pauses the ring and the autoplay, leaving continues. Hooks: [data-testimonials="progress"] (the ring's progress circle, inside the card); slides are the .book_slide elements in the same card. Without the script the first slide stays visible */
 (function () {
   var config = {
-    duration: 4,  // seconds each testimonial stays
+    duration: 3,  // seconds each testimonial stays
     active: 'is-active'
   };
 
