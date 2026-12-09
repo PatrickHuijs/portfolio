@@ -1,4 +1,4 @@
-/*! Patrick Huijs 2027 site scripts v1.9.3. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-09 */
+/*! Patrick Huijs 2027 site scripts v1.9.4. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-09 */
 // 00-logo-color.js
 try {
 /* LOGO COLOR: client logos are uploaded once, in black. This swaps each marked SVG image for the same SVG inline, with every fill and stroke set to currentColor, so the logo takes the text colour of its class (set natively in Webflow, hover and dark sections included). Mask and clip-path contents are left alone. The img's classes, alt text and size carry over. Runs first; window.phLogoColor resolves when all logos are swapped (the hero intro waits for it, max 1.5s). Hooks: img[data-logo-color] (put it on the logo image in each component or element). Without fetch or on an error the black image simply stays */
@@ -606,15 +606,38 @@ try {
       }
       list.setAttribute('data-toc-fade', state);
     }
-    function reveal(link) {
-      if (list.scrollHeight - list.clientHeight <= 2) return;
-      var box = list.getBoundingClientRect();
-      var rect = link.getBoundingClientRect();
-      var pad = 56;
-      if (rect.top < box.top + pad || rect.bottom > box.bottom - pad) {
-        var top = list.scrollTop + (rect.top - box.top) - (list.clientHeight - rect.height) / 2;
-        list.scrollTo({ top: top, behavior: reduceMotion ? 'auto' : 'smooth' });
+    var animFrame = 0;
+    var revealTimer = 0;
+    function animateTo(target) {
+      cancelAnimationFrame(animFrame);
+      var max = list.scrollHeight - list.clientHeight;
+      target = Math.max(0, Math.min(max, target));
+      if (reduceMotion || Math.abs(target - list.scrollTop) < 2) {
+        list.scrollTop = target;
+        return;
       }
+      var from = list.scrollTop;
+      var start = performance.now();
+      var duration = 450;
+      function step(now) {
+        var t = Math.min(1, (now - start) / duration);
+        var eased = 1 - Math.pow(1 - t, 3);
+        list.scrollTop = from + (target - from) * eased;
+        if (t < 1) animFrame = requestAnimationFrame(step);
+      }
+      animFrame = requestAnimationFrame(step);
+    }
+    function reveal(link) {
+      // Wait until the active link settles (fast page scrolls pass many headings), then move once
+      clearTimeout(revealTimer);
+      revealTimer = setTimeout(function () {
+        if (list.scrollHeight - list.clientHeight <= 2) return;
+        var box = list.getBoundingClientRect();
+        var rect = link.getBoundingClientRect();
+        var pad = 56;
+        if (rect.top >= box.top + pad && rect.bottom <= box.bottom - pad) return;
+        animateTo(list.scrollTop + (rect.top - box.top) - (list.clientHeight - rect.height) / 2);
+      }, 160);
     }
     list.addEventListener('scroll', updateFade, { passive: true });
     window.addEventListener('resize', updateFade);

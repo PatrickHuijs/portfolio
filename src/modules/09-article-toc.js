@@ -45,15 +45,38 @@
       }
       list.setAttribute('data-toc-fade', state);
     }
-    function reveal(link) {
-      if (list.scrollHeight - list.clientHeight <= 2) return;
-      var box = list.getBoundingClientRect();
-      var rect = link.getBoundingClientRect();
-      var pad = 56;
-      if (rect.top < box.top + pad || rect.bottom > box.bottom - pad) {
-        var top = list.scrollTop + (rect.top - box.top) - (list.clientHeight - rect.height) / 2;
-        list.scrollTo({ top: top, behavior: reduceMotion ? 'auto' : 'smooth' });
+    var animFrame = 0;
+    var revealTimer = 0;
+    function animateTo(target) {
+      cancelAnimationFrame(animFrame);
+      var max = list.scrollHeight - list.clientHeight;
+      target = Math.max(0, Math.min(max, target));
+      if (reduceMotion || Math.abs(target - list.scrollTop) < 2) {
+        list.scrollTop = target;
+        return;
       }
+      var from = list.scrollTop;
+      var start = performance.now();
+      var duration = 450;
+      function step(now) {
+        var t = Math.min(1, (now - start) / duration);
+        var eased = 1 - Math.pow(1 - t, 3);
+        list.scrollTop = from + (target - from) * eased;
+        if (t < 1) animFrame = requestAnimationFrame(step);
+      }
+      animFrame = requestAnimationFrame(step);
+    }
+    function reveal(link) {
+      // Wait until the active link settles (fast page scrolls pass many headings), then move once
+      clearTimeout(revealTimer);
+      revealTimer = setTimeout(function () {
+        if (list.scrollHeight - list.clientHeight <= 2) return;
+        var box = list.getBoundingClientRect();
+        var rect = link.getBoundingClientRect();
+        var pad = 56;
+        if (rect.top >= box.top + pad && rect.bottom <= box.bottom - pad) return;
+        animateTo(list.scrollTop + (rect.top - box.top) - (list.clientHeight - rect.height) / 2);
+      }, 160);
     }
     list.addEventListener('scroll', updateFade, { passive: true });
     window.addEventListener('resize', updateFade);
