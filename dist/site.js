@@ -1,4 +1,4 @@
-/*! Patrick Huijs 2027 site scripts v1.9.5. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-09 */
+/*! Patrick Huijs 2027 site scripts v1.9.6. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-09 */
 // 00-logo-color.js
 try {
 /* LOGO COLOR: client logos are uploaded once, in black. This swaps each marked SVG image for the same SVG inline, with every fill and stroke set to currentColor, so the logo takes the text colour of its class (set natively in Webflow, hover and dark sections included). Mask and clip-path contents are left alone. The img's classes, alt text and size carry over. Runs first; window.phLogoColor resolves when all logos are swapped (the hero intro waits for it, max 1.5s). Hooks: img[data-logo-color] (put it on the logo image in each component or element). Without fetch or on an error the black image simply stays */
@@ -2059,7 +2059,7 @@ try {
 
 // 23-cases-menu.js
 try {
-/* CASES MENU (tablet and mobile): the case logos scroll sideways (CSS snaps each logo to the left edge, scrollbar hidden). Tapping a logo, or swiping a case left or right, crossfades to that case instead of Webflow's hide-then-show tab switch while the case area glides to the new height, and slides its logo to the left so it is fully in view. The script sets [data-cases-mode="fade"] on the Tabs element; the CSS for it stacks the panes and fades them (hidden embed in the Client cases section). Without the script the native tabs keep working. Desktop is left to CASES WHEEL. Hooks: [data-cases="menu"] (the Tabs menu) */
+/* CASES MENU (tablet and mobile): the case logos scroll sideways (CSS snaps each logo to the left edge, scrollbar hidden). Tapping a logo, or swiping a case left or right, crossfades to that case instead of Webflow's hide-then-show tab switch while the case area glides to the new height, and slides its logo to the left so it is fully in view. The script sets [data-cases-mode="fade"] on the Tabs element; the CSS for it stacks the panes and fades them (hidden embed in the Client cases section). Without the script the native tabs keep working. Small square arrow buttons below the case step to the previous or next case. Desktop is left to CASES WHEEL. Hooks: [data-cases="menu"] (the Tabs menu), [data-cases="prev"] and [data-cases="next"] (arrow buttons next to the Tabs) */
 (function () {
   var config = {
     media: '(max-width: 991px)',
@@ -2086,6 +2086,11 @@ try {
       var links = slice(menu.querySelectorAll('.w-tab-link'));
       var panes = content ? slice(content.querySelectorAll(':scope > .w-tab-pane')) : [];
       if (!tabs || links.length < 2 || links.length !== panes.length) return;
+
+      var scope = tabs.parentElement || document;
+      var arrows = [];
+      slice(scope.querySelectorAll('[data-cases="prev" i]')).forEach(function (el) { arrows.push({ el: el, dir: -1 }); });
+      slice(scope.querySelectorAll('[data-cases="next" i]')).forEach(function (el) { arrows.push({ el: el, dir: 1 }); });
 
       function currentIndex() {
         return links.findIndex(function (link) { return link.classList.contains('w--current'); });
@@ -2132,6 +2137,11 @@ try {
       }
 
       function setClasses(index) {
+        arrows.forEach(function (arrow) {
+          var off = arrow.dir < 0 ? index <= 0 : index >= links.length - 1;
+          arrow.el.classList.toggle('is-disabled', off);
+          arrow.el.disabled = off;
+        });
         links.forEach(function (link, i) {
           var on = i === index;
           link.classList.toggle('w--current', on);
@@ -2184,6 +2194,15 @@ try {
         event.stopPropagation();
         activate(next, true);
       }, true);
+
+      arrows.forEach(function (arrow) {
+        arrow.el.addEventListener('click', function () {
+          var next = currentIndex() + arrow.dir;
+          if (next < 0 || next >= links.length) return;
+          activate(next, false);
+        });
+      });
+      setClasses(Math.max(0, currentIndex()));
 
       if (!content) return;
       var startX = 0;
