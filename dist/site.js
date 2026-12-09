@@ -1,4 +1,4 @@
-/*! Patrick Huijs 2027 site scripts v1.9.1. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-09 */
+/*! Patrick Huijs 2027 site scripts v1.9.2. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-09 */
 // 00-logo-color.js
 try {
 /* LOGO COLOR: client logos are uploaded once, in black. This swaps each marked SVG image for the same SVG inline, with every fill and stroke set to currentColor, so the logo takes the text colour of its class (set natively in Webflow, hover and dark sections included). Mask and clip-path contents are left alone. The img's classes, alt text and size carry over. Runs first; window.phLogoColor resolves when all logos are swapped (the hero intro waits for it, max 1.5s). Hooks: img[data-logo-color] (put it on the logo image in each component or element). Without fetch or on an error the black image simply stays */
@@ -2242,14 +2242,14 @@ try {
 
 // 25-how-visuals.js
 try {
-/* HOW IT WORKS VISUALS: each step visual plays once when it scrolls into view (a bit later on mobile). The floating cards rise in one after the other, then the details move (score rings spin in, bars fill from the left, checks tick one by one while their lines brighten), small tags and dots pop in last, and the cursor glides in from the side it sits on. Hooks: [data-how-visual] on the visual root (one per step), [data-how-anim] inside it: "card" | "ring" | "bar" | "check" | "item" | "pop" | "cursor". Bars grow from the left: transform-origin is set on the .how-visual_bar-fill class. Without GSAP or with reduced motion everything shows as is */
+/* HOW IT WORKS VISUALS: each step visual plays once when it scrolls into view (a bit later on mobile). The floating cards rise in one after the other, then the details move (score rings draw to their value while the score counts up, bars fill from the left, checks tick one by one while their lines brighten), small tags and dots pop in last, and the cursor glides in from the side it sits on. Hooks: [data-how-visual] on the visual root (one per step), [data-how-anim] inside it: "card" | "arc" | "score" | "bar" | "check" | "item" | "pop" | "cursor". An arc is an SVG circle with pathLength="100" and stroke-dasharray="100"; its stroke-dashoffset in the markup is the end state (0 = full ring, 2 = 98). A score's text is its end number. Bars grow from the left: transform-origin is set on the .how-visual_bar-fill class. Without GSAP or with reduced motion everything shows as is */
 (function () {
   var config = {
     start: 'top 75%',
     startMobile: 'top 60%', // below 768px (mobile landscape and portrait) the visual plays a bit later
     mobile: 767,
     card: { yPercent: 12, scale: 0.96, duration: 0.7, stagger: 0.45, at: 0.15, ease: 'power3.out' },
-    ring: { scale: 0.6, rotation: -120, duration: 0.8, stagger: 0.12, at: 0.55, ease: 'power3.out' },
+    arc: { duration: 1.4, stagger: 0.12, at: 0.55, ease: 'power2.inOut' },
     bar: { duration: 0.9, stagger: 0.12, at: 0.65, ease: 'power3.out' },
     check: { scale: 0.4, duration: 0.45, stagger: 0.18, at: 0.7, ease: 'back.out(2)' },
     item: { opacity: 0.35, duration: 0.45, stagger: 0.18, at: 0.7, ease: 'power1.out' },
@@ -2271,7 +2271,8 @@ try {
 
   function build(root) {
     var cards = all(root, 'card');
-    var rings = all(root, 'ring');
+    var arcs = all(root, 'arc');
+    var scores = all(root, 'score');
     var bars = all(root, 'bar');
     var checks = all(root, 'check');
     var items = all(root, 'item');
@@ -2292,12 +2293,27 @@ try {
         { opacity: 1, yPercent: 0, scale: 1, duration: config.card.duration, stagger: config.card.stagger, ease: config.card.ease, clearProps: 'transform,opacity' },
         config.card.at);
     }
-    if (rings.length) {
-      tl.fromTo(rings,
-        { opacity: 0, scale: config.ring.scale, rotation: config.ring.rotation },
-        { opacity: 1, scale: 1, rotation: 0, duration: config.ring.duration, stagger: config.ring.stagger, ease: config.ring.ease, clearProps: 'transform,opacity' },
-        config.ring.at);
-    }
+    arcs.forEach(function (arc, i) {
+      var end = parseFloat(arc.getAttribute('stroke-dashoffset'));
+      if (isNaN(end)) end = 0;
+      tl.fromTo(arc,
+        { attr: { 'stroke-dashoffset': 100 } },
+        { attr: { 'stroke-dashoffset': end }, duration: config.arc.duration, ease: config.arc.ease },
+        config.arc.at + i * config.arc.stagger);
+    });
+    scores.forEach(function (score, i) {
+      var target = parseInt(score.textContent, 10);
+      if (isNaN(target)) return;
+      var counter = { value: 0 };
+      score.textContent = '0';
+      tl.to(counter, {
+        value: target,
+        duration: config.arc.duration,
+        ease: config.arc.ease,
+        onUpdate: function () { score.textContent = String(Math.round(counter.value)); },
+        onComplete: function () { score.textContent = String(target); }
+      }, config.arc.at + i * config.arc.stagger);
+    });
     if (bars.length) {
       tl.fromTo(bars,
         { scaleX: 0 },
