@@ -1,4 +1,4 @@
-/* ARTICLE: table of contents from rich text H2s + Ask AI summary links. Hooks: [data-toc="content"], [data-toc="list"], [data-toc="wrapper"], [data-ask-ai="chatgpt|claude|perplexity|gemini"]. Styles: .article_toc-link, .article_toc-number, .is-active */
+/* ARTICLE: table of contents from rich text H2s + Ask AI summary links. Hooks: [data-toc="content"], [data-toc="list"], [data-toc="wrapper"], [data-ask-ai="chatgpt|claude|perplexity|gemini"]. Styles: .article_toc-link, .article_toc-number, .is-active. Long lists scroll inside the fixed-height .article_toc-list; the script keeps the active link in view and sets data-toc-fade (none|bottom|top|both) for the edge fade in the Blog posts Template embed */
 (function () {
   function slugify(text) {
     return text.toLowerCase().trim().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-');
@@ -34,6 +34,31 @@
     });
     links[0].classList.add('is-active');
 
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function updateFade() {
+      var max = list.scrollHeight - list.clientHeight;
+      var state = 'none';
+      if (max > 2) {
+        var atTop = list.scrollTop <= 4;
+        var atBottom = list.scrollTop >= max - 4;
+        state = atTop ? 'bottom' : atBottom ? 'top' : 'both';
+      }
+      list.setAttribute('data-toc-fade', state);
+    }
+    function reveal(link) {
+      if (list.scrollHeight - list.clientHeight <= 2) return;
+      var box = list.getBoundingClientRect();
+      var rect = link.getBoundingClientRect();
+      var pad = 56;
+      if (rect.top < box.top + pad || rect.bottom > box.bottom - pad) {
+        var top = list.scrollTop + (rect.top - box.top) - (list.clientHeight - rect.height) / 2;
+        list.scrollTo({ top: top, behavior: reduceMotion ? 'auto' : 'smooth' });
+      }
+    }
+    list.addEventListener('scroll', updateFade, { passive: true });
+    window.addEventListener('resize', updateFade);
+    updateFade();
+
     if (!('IntersectionObserver' in window)) return;
     var observer = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
@@ -42,6 +67,7 @@
         links.forEach(function (link, i) {
           link.classList.toggle('is-active', i === index);
         });
+        if (links[index]) reveal(links[index]);
       });
     }, { rootMargin: '0px 0px -70% 0px' });
     headings.forEach(function (heading) {
