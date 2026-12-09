@@ -1,4 +1,4 @@
-/*! Patrick Huijs 2027 site scripts v1.9.4. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-09 */
+/*! Patrick Huijs 2027 site scripts v1.9.5. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-09 */
 // 00-logo-color.js
 try {
 /* LOGO COLOR: client logos are uploaded once, in black. This swaps each marked SVG image for the same SVG inline, with every fill and stroke set to currentColor, so the logo takes the text colour of its class (set natively in Webflow, hover and dark sections included). Mask and clip-path contents are left alone. The img's classes, alt text and size carry over. Runs first; window.phLogoColor resolves when all logos are swapped (the hero intro waits for it, max 1.5s). Hooks: img[data-logo-color] (put it on the logo image in each component or element). Without fetch or on an error the black image simply stays */
@@ -643,20 +643,33 @@ try {
     window.addEventListener('resize', updateFade);
     updateFade();
 
-    if (!('IntersectionObserver' in window)) return;
-    var observer = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        var index = Array.prototype.indexOf.call(headings, entry.target);
-        links.forEach(function (link, i) {
-          link.classList.toggle('is-active', i === index);
-        });
-        if (links[index]) reveal(links[index]);
+    // Active heading = the last one above the 30% line of the viewport. Computed from the scroll position
+    // (not from observer entries), so fast or momentum scrolling can never set an earlier heading
+    var activeIndex = 0;
+    var ticking = false;
+    function updateActive() {
+      ticking = false;
+      var line = window.innerHeight * 0.3;
+      var index = 0;
+      for (var i = 0; i < headings.length; i++) {
+        if (headings[i].getBoundingClientRect().top <= line) index = i;
+        else break;
+      }
+      if (index === activeIndex) return;
+      activeIndex = index;
+      links.forEach(function (link, i) {
+        link.classList.toggle('is-active', i === index);
       });
-    }, { rootMargin: '0px 0px -70% 0px' });
-    headings.forEach(function (heading) {
-      observer.observe(heading);
-    });
+      reveal(links[index]);
+    }
+    function onScroll() {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(updateActive);
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    updateActive();
   }
 
   function setAskAi() {

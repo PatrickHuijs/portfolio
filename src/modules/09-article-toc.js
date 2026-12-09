@@ -82,20 +82,33 @@
     window.addEventListener('resize', updateFade);
     updateFade();
 
-    if (!('IntersectionObserver' in window)) return;
-    var observer = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        var index = Array.prototype.indexOf.call(headings, entry.target);
-        links.forEach(function (link, i) {
-          link.classList.toggle('is-active', i === index);
-        });
-        if (links[index]) reveal(links[index]);
+    // Active heading = the last one above the 30% line of the viewport. Computed from the scroll position
+    // (not from observer entries), so fast or momentum scrolling can never set an earlier heading
+    var activeIndex = 0;
+    var ticking = false;
+    function updateActive() {
+      ticking = false;
+      var line = window.innerHeight * 0.3;
+      var index = 0;
+      for (var i = 0; i < headings.length; i++) {
+        if (headings[i].getBoundingClientRect().top <= line) index = i;
+        else break;
+      }
+      if (index === activeIndex) return;
+      activeIndex = index;
+      links.forEach(function (link, i) {
+        link.classList.toggle('is-active', i === index);
       });
-    }, { rootMargin: '0px 0px -70% 0px' });
-    headings.forEach(function (heading) {
-      observer.observe(heading);
-    });
+      reveal(links[index]);
+    }
+    function onScroll() {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(updateActive);
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    updateActive();
   }
 
   function setAskAi() {
