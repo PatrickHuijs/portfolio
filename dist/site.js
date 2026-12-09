@@ -1,4 +1,4 @@
-/*! Patrick Huijs 2027 site scripts v1.9.0. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-09 */
+/*! Patrick Huijs 2027 site scripts v1.9.1. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-09 */
 // 00-logo-color.js
 try {
 /* LOGO COLOR: client logos are uploaded once, in black. This swaps each marked SVG image for the same SVG inline, with every fill and stroke set to currentColor, so the logo takes the text colour of its class (set natively in Webflow, hover and dark sections included). Mask and clip-path contents are left alone. The img's classes, alt text and size carry over. Runs first; window.phLogoColor resolves when all logos are swapped (the hero intro waits for it, max 1.5s). Hooks: img[data-logo-color] (put it on the logo image in each component or element). Without fetch or on an error the black image simply stays */
@@ -2242,10 +2242,12 @@ try {
 
 // 25-how-visuals.js
 try {
-/* HOW IT WORKS VISUALS: each step visual plays once when it scrolls into view. The floating cards rise in one after the other, then the details move (score rings spin in, bars fill from the left, checks tick one by one while their lines brighten), small tags and dots pop in last, and the cursor glides in from the side it sits on. Hooks: [data-how-visual] on the visual root (one per step), [data-how-anim] inside it: "card" | "ring" | "bar" | "check" | "item" | "pop" | "cursor". Bars grow from the left: transform-origin is set on the .how-visual_bar-fill class. Without GSAP or with reduced motion everything shows as is */
+/* HOW IT WORKS VISUALS: each step visual plays once when it scrolls into view (a bit later on mobile). The floating cards rise in one after the other, then the details move (score rings spin in, bars fill from the left, checks tick one by one while their lines brighten), small tags and dots pop in last, and the cursor glides in from the side it sits on. Hooks: [data-how-visual] on the visual root (one per step), [data-how-anim] inside it: "card" | "ring" | "bar" | "check" | "item" | "pop" | "cursor". Bars grow from the left: transform-origin is set on the .how-visual_bar-fill class. Without GSAP or with reduced motion everything shows as is */
 (function () {
   var config = {
     start: 'top 75%',
+    startMobile: 'top 60%', // below 768px (mobile landscape and portrait) the visual plays a bit later
+    mobile: 767,
     card: { yPercent: 12, scale: 0.96, duration: 0.7, stagger: 0.45, at: 0.15, ease: 'power3.out' },
     ring: { scale: 0.6, rotation: -120, duration: 0.8, stagger: 0.12, at: 0.55, ease: 'power3.out' },
     bar: { duration: 0.9, stagger: 0.12, at: 0.65, ease: 'power3.out' },
@@ -2277,7 +2279,11 @@ try {
     var cursors = all(root, 'cursor');
 
     var tl = gsap.timeline({
-      scrollTrigger: { trigger: root, start: config.start, toggleActions: 'play none none none' }
+      scrollTrigger: {
+        trigger: root,
+        start: function () { return window.innerWidth <= config.mobile ? config.startMobile : config.start; },
+        toggleActions: 'play none none none'
+      }
     });
 
     if (cards.length) {
