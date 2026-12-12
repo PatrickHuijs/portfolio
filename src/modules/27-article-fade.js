@@ -42,7 +42,18 @@
 
   function reveal(group, items) {
     var settings = config[group];
-    var tl = gsap.timeline({ paused: true });
+    // A CSS opacity transition on an item (e.g. the back link hover) would fight the tween, so it is off while fading
+    items.forEach(function (el) {
+      el.style.transition = 'none';
+    });
+    var tl = gsap.timeline({
+      paused: true,
+      onComplete: function () {
+        items.forEach(function (el) {
+          el.style.removeProperty('transition');
+        });
+      }
+    });
     tl.set(items, { visibility: 'visible' }).from(items, {
       opacity: 0,
       duration: settings.duration,
