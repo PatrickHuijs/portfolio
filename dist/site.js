@@ -1,4 +1,4 @@
-/*! Patrick Huijs 2027 site scripts v1.10.1. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-12 */
+/*! Patrick Huijs 2027 site scripts v1.10.2. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-12 */
 // 00-logo-color.js
 try {
 /* LOGO COLOR: client logos are uploaded once, in black. This swaps each marked SVG image for the same SVG inline, with every fill and stroke set to currentColor, so the logo takes the text colour of its class (set natively in Webflow, hover and dark sections included). Mask and clip-path contents are left alone. The img's classes, alt text and size carry over. Runs first; window.phLogoColor resolves when all logos are swapped (the hero intro waits for it, max 1.5s). Hooks: img[data-logo-color] (put it on the logo image in each component or element). Without fetch or on an error the black image simply stays */
@@ -761,10 +761,15 @@ try {
       });
     }
 
-    // Counts per filter, from the posts on the page
+    // Counts per filter, from the posts on the page. A filter without posts is disabled ([aria-disabled="true"], dimmed and not clickable via Global Custom Code > Basics)
     filters.forEach(function (filter) {
+      var total = matches(valueOf(filter)).length;
       var count = filter.querySelector('[data-blog="count" i]');
-      if (count) count.textContent = String(matches(valueOf(filter)).length);
+      if (count) count.textContent = String(total);
+      if (total === 0) {
+        filter.setAttribute('aria-disabled', 'true');
+        filter.setAttribute('tabindex', '-1');
+      }
     });
 
     var activeFilter = 'all';
@@ -894,6 +899,7 @@ try {
       filter.setAttribute('aria-controls', list.id);
       filter.addEventListener('click', function (event) {
         event.preventDefault();
+        if (filter.getAttribute('aria-disabled') === 'true') return;
         var value = valueOf(filter);
         if (value !== activeFilter) setFilter(value, true);
       });

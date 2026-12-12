@@ -54,10 +54,15 @@
       });
     }
 
-    // Counts per filter, from the posts on the page
+    // Counts per filter, from the posts on the page. A filter without posts is disabled ([aria-disabled="true"], dimmed and not clickable via Global Custom Code > Basics)
     filters.forEach(function (filter) {
+      var total = matches(valueOf(filter)).length;
       var count = filter.querySelector('[data-blog="count" i]');
-      if (count) count.textContent = String(matches(valueOf(filter)).length);
+      if (count) count.textContent = String(total);
+      if (total === 0) {
+        filter.setAttribute('aria-disabled', 'true');
+        filter.setAttribute('tabindex', '-1');
+      }
     });
 
     var activeFilter = 'all';
@@ -187,6 +192,7 @@
       filter.setAttribute('aria-controls', list.id);
       filter.addEventListener('click', function (event) {
         event.preventDefault();
+        if (filter.getAttribute('aria-disabled') === 'true') return;
         var value = valueOf(filter);
         if (value !== activeFilter) setFilter(value, true);
       });
