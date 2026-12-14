@@ -1,4 +1,4 @@
-/*! Patrick Huijs 2027 site scripts v1.10.2. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-12 */
+/*! Patrick Huijs 2027 site scripts v1.11.0. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-14 */
 // 00-logo-color.js
 try {
 /* LOGO COLOR: client logos are uploaded once, in black. This swaps each marked SVG image for the same SVG inline, with every fill and stroke set to currentColor, so the logo takes the text colour of its class (set natively in Webflow, hover and dark sections included). Mask and clip-path contents are left alone. The img's classes, alt text and size carry over. Runs first; window.phLogoColor resolves when all logos are swapped (the hero intro waits for it, max 1.5s). Hooks: img[data-logo-color] (put it on the logo image in each component or element). Without fetch or on an error the black image simply stays */
@@ -2646,4 +2646,78 @@ try {
 })();
 } catch (error) {
   console.error('[ph-site] 27-article-fade.js', error);
+}
+
+// 28-text-scrub.js
+try {
+/* TEXT SCRUB: paragraph starts greyed out and fills in letter by letter, tied to the scroll position. Hooks: [data-text-scrub] (any value except "false", "no", "0" or "none"). Optional: [data-text-scrub-start] (ScrollTrigger start, default "top 85%"), [data-text-scrub-end] (default "bottom 55%"). Used on the Approach page opening and closing paragraphs. Skipped with prefers-reduced-motion or without GSAP, ScrollTrigger and SplitText (text then stays fully visible) */
+(function () {
+  var config = {
+    fromOpacity: 0.2,
+    start: 'top 85%',
+    end: 'bottom 55%'
+  };
+
+  function isOff(value) {
+    return ['false', 'no', '0', 'none'].indexOf((value || '').trim().toLowerCase()) !== -1;
+  }
+
+  function attr(el, name, fallback) {
+    var value = (el.getAttribute(name) || '').trim();
+    return value || fallback;
+  }
+
+  function init() {
+    var targets = Array.prototype.filter.call(document.querySelectorAll('[data-text-scrub]'), function (el) {
+      return !isOff(el.getAttribute('data-text-scrub'));
+    });
+    if (!targets.length) return;
+
+    if (!window.gsap || !window.ScrollTrigger || !window.SplitText) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    gsap.registerPlugin(SplitText, ScrollTrigger);
+
+    targets.forEach(function (el) {
+      if (el.dataset.textScrubInit) return;
+      el.dataset.textScrubInit = 'true';
+
+      SplitText.create(el, {
+        type: 'words, chars',
+        autoSplit: true,
+        wordsClass: 'word',
+        charsClass: 'letter',
+        onSplit: function (instance) {
+          return gsap.fromTo(instance.chars,
+            { opacity: config.fromOpacity },
+            {
+              opacity: 1,
+              ease: 'none',
+              stagger: 0.1,
+              scrollTrigger: {
+                trigger: el,
+                start: attr(el, 'data-text-scrub-start', config.start),
+                end: attr(el, 'data-text-scrub-end', config.end),
+                scrub: true
+              }
+            }
+          );
+        }
+      });
+    });
+  }
+
+  function start() {
+    var fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    fonts.then(init);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start);
+  } else {
+    start();
+  }
+})();
+} catch (error) {
+  console.error('[ph-site] 28-text-scrub.js', error);
 }
