@@ -1,4 +1,4 @@
-/* HOW IT WORKS VISUALS: each step visual plays once when it scrolls into view (a bit later on mobile). The floating cards rise in one after the other, then the details move (score rings draw to their value while the score counts up, bars fill from the left, checks tick one by one while their lines brighten), small tags and dots pop in last, and the cursor glides in from the side it sits on. Hooks: [data-how-visual] on the visual root (one per step), [data-how-anim] inside it: "card" | "arc" | "score" | "bar" | "check" | "item" | "pop" | "cursor". An arc is an SVG circle with pathLength="100" and stroke-dasharray="100"; its stroke-dashoffset in the markup is the end state (0 = full ring, 2 = 98). A score's text is its end number. Bars grow from the left: transform-origin is set on the .how-visual_bar-fill class. Without GSAP or with reduced motion everything shows as is */
+/* HOW IT WORKS VISUALS: each step visual plays once when it scrolls into view (a bit later on mobile). The floating cards rise in one after the other, then the details move (score rings draw to their value while the score counts up, bars fill from the left, checks tick one by one while their lines brighten), small tags and dots pop in last, and the cursor glides in from the side it sits on. Hooks: [data-how-visual] on the visual root (one per step), [data-how-anim] inside it: "card" | "arc" | "score" | "bar" | "check" | "item" | "pop" | "cursor". An arc is an SVG circle with pathLength="100" and stroke-dasharray="100"; its stroke-dashoffset in the markup is the end state (0 = full ring, 2 = 98). A score's text is its end number. Bars grow from the left: transform-origin is set on the .how-visual_bar-fill class. Visuals inside [data-scroll-steps="wrap"] are left alone here: 31-scroll-steps.js plays those through window.phHowVisuals (build and reset). Without GSAP or with reduced motion everything shows as is */
 (function () {
   var config = {
     start: 'top 75%',
@@ -17,6 +17,12 @@
     return Array.prototype.slice.call(root.querySelectorAll('[data-how-anim="' + name + '" i]'));
   }
 
+  // Keeps the end value from the markup, so a visual can play more than once
+  function remember(el, key, value) {
+    if (el.dataset[key] === undefined) el.dataset[key] = value === null ? '' : value;
+    return el.dataset[key];
+  }
+
   // The cursor comes in from the right when it sits on the right half of the visual, otherwise from the left
   function cursorSide(root, cursor) {
     var r = root.getBoundingClientRect();
@@ -25,7 +31,8 @@
     return c.left - r.left > r.width / 2 ? 1 : -1;
   }
 
-  function build(root) {
+  // paused: true returns the timeline at its start position without a ScrollTrigger, so another script can play it
+  function build(root, paused) {
     var cards = all(root, 'card');
     var arcs = all(root, 'arc');
     var scores = all(root, 'score');
@@ -35,7 +42,7 @@
     var pops = all(root, 'pop');
     var cursors = all(root, 'cursor');
 
-    var tl = gsap.timeline({
+    var tl = gsap.timeline(paused ? { paused: true } : {
       scrollTrigger: {
         trigger: root,
         start: function () { return window.innerWidth <= config.mobile ? config.startMobile : config.start; },
@@ -50,7 +57,7 @@
         config.card.at);
     }
     arcs.forEach(function (arc, i) {
-      var end = parseFloat(arc.getAttribute('stroke-dashoffset'));
+      var end = parseFloat(remember(arc, 'howEnd', arc.getAttribute('stroke-dashoffset')));
       if (isNaN(end)) end = 0;
       tl.fromTo(arc,
         { attr: { 'stroke-dashoffset': 100 } },
@@ -58,7 +65,7 @@
         config.arc.at + i * config.arc.stagger);
     });
     scores.forEach(function (score, i) {
-      var target = parseInt(score.textContent, 10);
+      var target = parseInt(remember(score, 'howEnd', score.textContent), 10);
       if (isNaN(target)) return;
       var counter = { value: 0 };
       score.textContent = '0';
@@ -101,13 +108,37 @@
         { opacity: 1, scale: 1, duration: config.pop.duration, stagger: config.pop.stagger, ease: config.pop.ease, clearProps: 'transform,opacity' },
         '>-' + config.pop.overlap);
     }
+    return tl;
   }
+
+  // Stops a timeline and puts every animated part back in its end state (what the markup shows)
+  function reset(root, tl) {
+    if (tl) {
+      if (tl.scrollTrigger) tl.scrollTrigger.kill();
+      tl.kill();
+    }
+    ['card', 'bar', 'check', 'item', 'pop', 'cursor'].forEach(function (name) {
+      var parts = all(root, name);
+      if (parts.length) gsap.set(parts, { clearProps: 'transform,opacity' });
+    });
+    all(root, 'arc').forEach(function (arc) {
+      if (arc.dataset.howEnd) arc.setAttribute('stroke-dashoffset', arc.dataset.howEnd);
+    });
+    all(root, 'score').forEach(function (score) {
+      if (score.dataset.howEnd) score.textContent = score.dataset.howEnd;
+    });
+  }
+
+  window.phHowVisuals = { build: build, reset: reset };
 
   function init() {
     if (!window.gsap || !window.ScrollTrigger) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     gsap.registerPlugin(ScrollTrigger);
-    gsap.utils.toArray('[data-how-visual]').forEach(build);
+    gsap.utils.toArray('[data-how-visual]').forEach(function (root) {
+      if (root.closest('[data-scroll-steps="wrap" i]')) return;
+      build(root);
+    });
   }
 
   if (document.readyState === 'loading') {
