@@ -1,4 +1,4 @@
-/*! Patrick Huijs 2027 site scripts v1.14.0. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-16 */
+/*! Patrick Huijs 2027 site scripts v1.14.1. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-17 */
 // 00-logo-color.js
 try {
 /* LOGO COLOR: client logos are uploaded once, in black. This swaps each marked SVG image for the same SVG inline, with every fill and stroke set to currentColor, so the logo takes the text colour of its class (set natively in Webflow, hover and dark sections included). Mask and clip-path contents are left alone. The img's classes, alt text and size carry over. Runs first; window.phLogoColor resolves when all logos are swapped (the hero intro waits for it, max 1.5s). Hooks: img[data-logo-color] (put it on the logo image in each component or element). Without fetch or on an error the black image simply stays */
@@ -559,7 +559,7 @@ try {
 
 // 09-article-toc.js
 try {
-/* ARTICLE: table of contents from rich text H2s + Ask AI summary links. Hooks: [data-toc="content"], [data-toc="list"], [data-toc="wrapper"], [data-ask-ai="chatgpt|claude|perplexity|gemini"]. Styles: .article_toc-link, .article_toc-number, .is-active. Long lists scroll inside the fixed-height .article_toc-list; the script keeps the active link in view and sets data-toc-fade (none|bottom|top|both) for the edge fade in the Blog posts Template embed */
+/* ARTICLE: table of contents from rich text H2s + Ask AI summary links. Hooks: [data-toc="content"], [data-toc="list"], [data-toc="wrapper"], [data-ask-ai="chatgpt|claude|perplexity|gemini"]. Styles: .article_toc-link, .article_toc-number, .is-active. Long lists scroll inside the fixed-height .article_toc-list; the script keeps the active link in view and sets data-toc-fade (none|bottom|top|both) for the edge fade in the Blog posts Template embed. The sample link in the list on the canvas keeps these classes in use (so a style clean-up can't delete them); it is removed on load */
 (function () {
   function slugify(text) {
     return text.toLowerCase().trim().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-');
@@ -577,6 +577,7 @@ try {
       return;
     }
 
+    list.textContent = '';
     var links = [];
     headings.forEach(function (heading, i) {
       if (!heading.id) heading.id = slugify(heading.textContent) || 'section-' + (i + 1);
