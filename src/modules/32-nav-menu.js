@@ -37,6 +37,10 @@
     var still = window.matchMedia('(prefers-reduced-motion: reduce)');
     var isOpen = false;
     var timeline = null;
+    // Clipped edges of the panel in px. Kept here and not read back from the style: browsers shorten the value, which makes the panel jump
+    var clip = { top: 0, right: 0, bottom: 0, left: 0 };
+    var radius = '0px';
+    var shown = false;
 
     var subs = all(panel, 'sub-toggle').map(function (button) {
       var target = document.getElementById(button.getAttribute('aria-controls'));
@@ -134,6 +138,10 @@
       return { x: b.left - (a.left - x), y: b.top - (a.top - y) };
     }
 
+    function drawClip() {
+      panel.style.clipPath = 'inset(' + clip.top + 'px ' + clip.right + 'px ' + clip.bottom + 'px ' + clip.left + 'px round ' + radius + ')';
+    }
+
     function open() {
       if (isOpen) return;
       isOpen = true;
@@ -144,18 +152,22 @@
         return;
       }
       if (timeline) timeline.kill();
-      var radius = window.getComputedStyle(panel).borderTopLeftRadius || '0px';
-      var fresh = !panel.style.clipPath;
-      if (fresh) {
+      if (!shown) {
+        shown = true;
+        radius = window.getComputedStyle(panel).borderTopLeftRadius || '0px';
         panel.scrollTop = 0;
         gsap.set(reveals, { yPercent: 130 });
         if (line) gsap.set(line, { scaleX: 0 });
         if (footer) gsap.set(footer, { autoAlpha: 0, y: 24 });
-        gsap.set(panel, { clipPath: 'inset(0px 0px ' + panel.offsetHeight + 'px ' + panel.offsetWidth + 'px round ' + radius + ')' });
+        clip.top = 0;
+        clip.right = 0;
+        clip.bottom = panel.offsetHeight;
+        clip.left = panel.offsetWidth;
+        drawClip();
       }
       var to = spot ? buttonOffset() : { x: 0, y: 0 };
       timeline = gsap.timeline();
-      timeline.to(panel, { clipPath: 'inset(-' + config.shadow + 'px -' + config.shadow + 'px -' + config.shadow + 'px -' + config.shadow + 'px round ' + radius + ')', duration: time(config.open), ease: config.openEase }, 0);
+      timeline.to(clip, { top: -config.shadow, right: -config.shadow, bottom: -config.shadow, left: -config.shadow, duration: time(config.open), ease: config.openEase, onUpdate: drawClip }, 0);
       timeline.to(toggle, { x: to.x, y: to.y, duration: time(config.open), ease: config.openEase }, 0);
       timeline.to(icon, { rotation: config.turn, duration: time(config.open), ease: config.openEase }, 0);
       // Dark cross once the white panel sits behind it
@@ -169,6 +181,7 @@
       toggle.setAttribute('data-state', 'closed');
       panel.setAttribute('data-state', 'closed');
       panel.style.clipPath = '';
+      shown = false;
       resetSubs();
     }
 
@@ -181,9 +194,8 @@
         return;
       }
       if (timeline) timeline.kill();
-      var radius = window.getComputedStyle(panel).borderTopLeftRadius || '0px';
       timeline = gsap.timeline({ onComplete: closed });
-      timeline.to(panel, { clipPath: 'inset(0px 0px ' + panel.offsetHeight + 'px ' + panel.offsetWidth + 'px round ' + radius + ')', duration: time(config.close), ease: config.ease }, 0);
+      timeline.to(clip, { top: 0, right: 0, bottom: panel.offsetHeight, left: panel.offsetWidth, duration: time(config.close), ease: config.ease, onUpdate: drawClip }, 0);
       timeline.to([toggle], { x: 0, y: 0, duration: time(config.close), ease: config.ease }, 0);
       timeline.to(icon, { rotation: 0, duration: time(config.close), ease: config.ease }, 0);
       // Back to the nav colour once the white panel has left the icon
