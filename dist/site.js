@@ -1,4 +1,4 @@
-/*! Patrick Huijs 2027 site scripts v1.15.4. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-17 */
+/*! Patrick Huijs 2027 site scripts v1.16.0. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-17 */
 // 00-logo-color.js
 try {
 /* LOGO COLOR: client logos are uploaded once, in black. This swaps each marked SVG image for the same SVG inline, with every fill and stroke set to currentColor, so the logo takes the text colour of its class (set natively in Webflow, hover and dark sections included). Mask and clip-path contents are left alone. The img's classes, alt text and size carry over. Runs first; window.phLogoColor resolves when all logos are swapped (the hero intro waits for it, max 1.5s). Hooks: img[data-logo-color] (put it on the logo image in each component or element). Without fetch or on an error the black image simply stays */
@@ -3168,7 +3168,7 @@ try {
 
 // 32-nav-menu.js
 try {
-/* NAV MENU: the plus in the nav turns into a cross and the menu panel scales out from the top right corner; its items slide up one by one. Solutions and Resources open a submenu: their plus rolls to the right edge, turns into a cross on the way, and the pages slide up below it. Closes on the cross, Escape, a click outside the panel or a click on a link. Hooks, all inside [data-nav="bar"]: [data-menu="toggle"] (the plus button), [data-menu="panel"], [data-menu="spot"] (empty box in the panel header where the cross ends up), [data-menu="list"] and [data-menu="footer"] (their top padding shrinks a little while a submenu is open), [data-menu="reveal"] (each line that slides up, inside a clipping mask), [data-menu="line"], [data-menu="sub-toggle"] with aria-controls pointing to a [data-menu="sub"], [data-menu="plus"] inside the sub-toggle, [data-menu="sub-reveal"] (each submenu line). Closed states live in Global Custom Code > Nav. Without GSAP or with reduced motion it opens and closes at once */
+/* NAV MENU: the plus in the nav turns into a cross and the menu panel scales out from the top right corner; its items slide up one by one. Solutions and Resources open a submenu: their plus rolls to the right edge, turns into a cross on the way, and the pages slide up below it. Closes on the cross, Escape, a click outside the panel or a click on a link. Hooks, all inside [data-nav="bar"]: [data-menu="toggle"] (the plus button), [data-menu="panel"], [data-menu="spot"] (empty box in the panel header where the cross ends up), [data-menu="list"] and [data-menu="footer"] (their top padding shrinks a little while a submenu is open), [data-menu="reveal"] (each line that slides up, inside a clipping mask), [data-menu="line"], [data-menu="sub-toggle"] with aria-controls pointing to a [data-menu="sub"], [data-menu="plus"] inside the sub-toggle, [data-menu="sub-reveal"] (each submenu line). Closed states live in Global Custom Code > Nav. Speeds can be set per Nav with the component properties in the group Menu animation, which end up as data-menu-* attributes on the toggle (see tune); empty or wrong values fall back to the config. Without GSAP or with reduced motion it opens and closes at once */
 (function () {
   var config = {
     open: 1.2,          // seconds for the panel to grow
@@ -3197,6 +3197,24 @@ try {
     if (!toggle || !panel) return;
     nav.dataset.menuReady = 'true';
 
+    /* Speeds from the component properties; a comma works as a decimal point too */
+    function tune(key, name) {
+      var value = parseFloat((toggle.getAttribute('data-menu-' + name) || '').trim().replace(',', '.'));
+      if (!isNaN(value) && value >= 0 && value <= 10) config[key] = value;
+    }
+    tune('open', 'open');
+    tune('close', 'close');
+    tune('first', 'first');
+    tune('items', 'items');
+    tune('stagger', 'stagger');
+    tune('roll', 'sub');
+    var easing = (toggle.getAttribute('data-menu-ease') || '').trim();
+    if (easing && window.gsap && typeof gsap.parseEase(easing) === 'function') {
+      config.ease = easing;
+      config.openEase = easing;
+    }
+
+    var overlay = all(nav, 'overlay')[0];
     var spot = all(panel, 'spot')[0];
     var reveals = all(panel, 'reveal');
     var line = all(panel, 'line')[0];
@@ -3317,9 +3335,15 @@ try {
       toggle.setAttribute('data-state', covered ? 'open' : 'closed');
     }
 
+    function fadeOverlay(seconds) {
+      // The page darkens in step with the panel
+      if (overlay) overlay.style.transitionDuration = seconds * 0.75 + 's';
+    }
+
     function open() {
       if (isOpen) return;
       isOpen = true;
+      fadeOverlay(config.open);
       toggle.setAttribute('aria-expanded', 'true');
       panel.setAttribute('data-state', 'open');
       if (!gsap) {
@@ -3361,6 +3385,7 @@ try {
     function close() {
       if (!isOpen) return;
       isOpen = false;
+      fadeOverlay(config.close);
       toggle.setAttribute('aria-expanded', 'false');
       if (!gsap) {
         closed();
