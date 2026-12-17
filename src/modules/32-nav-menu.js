@@ -39,7 +39,7 @@
     tune('stagger', 'stagger');
     tune('roll', 'sub');
     var easing = (toggle.getAttribute('data-menu-ease') || '').trim();
-    if (easing && window.gsap && typeof gsap.parseEase(easing) === 'function') {
+    if (easing && window.gsap && typeof window.gsap.parseEase(easing) === 'function') {
       config.ease = easing;
       config.openEase = easing;
     }

@@ -1,4 +1,4 @@
-/*! Patrick Huijs 2027 site scripts v1.16.0. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-17 */
+/*! Patrick Huijs 2027 site scripts v1.16.1. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-17 */
 // 00-logo-color.js
 try {
 /* LOGO COLOR: client logos are uploaded once, in black. This swaps each marked SVG image for the same SVG inline, with every fill and stroke set to currentColor, so the logo takes the text colour of its class (set natively in Webflow, hover and dark sections included). Mask and clip-path contents are left alone. The img's classes, alt text and size carry over. Runs first; window.phLogoColor resolves when all logos are swapped (the hero intro waits for it, max 1.5s). Hooks: img[data-logo-color] (put it on the logo image in each component or element). Without fetch or on an error the black image simply stays */
@@ -3209,7 +3209,7 @@ try {
     tune('stagger', 'stagger');
     tune('roll', 'sub');
     var easing = (toggle.getAttribute('data-menu-ease') || '').trim();
-    if (easing && window.gsap && typeof gsap.parseEase(easing) === 'function') {
+    if (easing && window.gsap && typeof window.gsap.parseEase(easing) === 'function') {
       config.ease = easing;
       config.openEase = easing;
     }
