@@ -1,4 +1,4 @@
-/* NAV MENU: a white tile appears around the plus and grows out of it into the menu panel while the plus turns into a cross (timing and curve after Osmo's Scaling Hamburger Navigation). The content is already in place and doesn't scale: the tile uncovers it and the items slide up one by one. Solutions and Resources open a submenu: their plus rolls to the right edge, turns into a cross on the way, and the pages slide up below it. Closes on the cross, Escape, a click outside the panel or a click on a link. Hooks, all inside [data-nav="bar"]: [data-menu="toggle"] (the plus button), [data-menu="wrap"] (as large as the open panel) with [data-menu="bg"] (the white tile: colour, radius and shadow are native) and [data-menu="panel"] (the content) on top of each other, [data-menu="spot"] (empty box in the panel header where the cross ends up), [data-menu="list"] and [data-menu="footer"] (their top padding shrinks a little while a submenu is open), [data-menu="reveal"] (each line that slides up, inside a clipping mask), [data-menu="line"], [data-menu="sub-toggle"] with aria-controls pointing to a [data-menu="sub"], [data-menu="plus"] inside the sub-toggle, [data-menu="sub-reveal"] (each submenu line). Closed states live in Global Custom Code > Nav. Speeds can be set per Nav with the component properties in the group Menu animation, which end up as data-menu-* attributes on the toggle (see tune); empty or wrong values fall back to the config. Without GSAP or with reduced motion it opens and closes at once */
+/* NAV MENU: a white tile appears around the plus and grows out of it into the menu panel while the plus turns into a cross (timing and curve after Osmo's Scaling Hamburger Navigation). The content is already in place and doesn't scale: the tile uncovers it and the items slide up one by one. Solutions and Resources open a submenu: their plus rolls to the right edge, turns into a cross on the way, and the pages slide up below it. Closes on the cross, Escape, a click outside the panel or a click on a link. Hooks, all inside [data-nav="bar"]: [data-menu="toggle"] (the plus button), [data-menu="wrap"] (as large as the open panel) with [data-menu="bg"] (the white tile: colour, radius and shadow are native) and [data-menu="panel"] (the content) on top of each other, [data-menu="spot"] (empty box in the panel header where the cross ends up), [data-menu="list"] and [data-menu="footer"] (their top padding shrinks a little while a submenu is open), [data-menu="reveal"] (each line that slides up, inside a clipping mask), [data-menu="line"], [data-menu="sub-toggle"] with aria-controls pointing to a [data-menu="sub"], [data-menu="plus"] inside the sub-toggle, [data-menu="sub-reveal"] (each submenu line). Closed states live in Global Custom Code > Nav. Speeds and curve are in the config below (approved by Patrick, 17 Dec 2026). Without GSAP or with reduced motion it opens and closes at once */
 (function () {
   var config = {
     open: 0.7,          // seconds for the tile to grow into the panel
@@ -46,26 +46,6 @@
     var panel = all(nav, 'panel')[0];
     if (!toggle || !panel || !all(nav, 'wrap')[0] || !all(nav, 'bg')[0]) return;
     nav.dataset.menuReady = 'true';
-
-    /* Speeds from the component properties; a comma works as a decimal point too */
-    function tune(key, name) {
-      var value = parseFloat((toggle.getAttribute('data-menu-' + name) || '').trim().replace(',', '.'));
-      if (!isNaN(value) && value >= 0 && value <= 10) config[key] = value;
-    }
-    tune('open', 'open');
-    tune('close', 'close');
-    tune('first', 'first');
-    tune('items', 'items');
-    tune('stagger', 'stagger');
-    tune('roll', 'sub');
-    // Easing: four numbers as in a CSS cubic-bezier, or a GSAP name such as power2.out
-    var easing = (toggle.getAttribute('data-menu-ease') || '').trim();
-    var numbers = (easing.match(/-?\d*\.?\d+/g) || []).map(Number);
-    if (numbers.length === 4 && numbers[0] >= 0 && numbers[0] <= 1 && numbers[2] >= 0 && numbers[2] <= 1) {
-      config.ease = bezier(numbers[0], numbers[1], numbers[2], numbers[3]);
-    } else if (easing && window.gsap && typeof window.gsap.parseEase(easing) === 'function') {
-      config.ease = easing;
-    }
 
     var wrap = all(nav, 'wrap')[0];
     var bg = all(nav, 'bg')[0];
