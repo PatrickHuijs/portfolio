@@ -1,16 +1,16 @@
 /* NAV MENU: the plus in the nav turns into a cross and the menu panel scales out from the top right corner; its items slide up one by one. Solutions and Resources open a submenu: their plus rolls to the right edge, turns into a cross on the way, and the pages slide up below it. Closes on the cross, Escape, a click outside the panel or a click on a link. Hooks, all inside [data-nav="bar"]: [data-menu="toggle"] (the plus button), [data-menu="panel"], [data-menu="spot"] (empty box in the panel header where the cross ends up), [data-menu="list"] and [data-menu="footer"] (their top padding shrinks a little while a submenu is open), [data-menu="reveal"] (each line that slides up, inside a clipping mask), [data-menu="line"], [data-menu="sub-toggle"] with aria-controls pointing to a [data-menu="sub"], [data-menu="plus"] inside the sub-toggle, [data-menu="sub-reveal"] (each submenu line). Closed states live in Global Custom Code > Nav. Without GSAP or with reduced motion it opens and closes at once */
 (function () {
   var config = {
-    open: 0.9,          // seconds for the panel to grow
-    openEase: 'power4.out', // quick start, soft landing
-    first: 0.2,         // seconds after the click before the first item slides up
-    close: 0.5,
-    ease: 'power3.inOut',
-    items: 0.7,         // seconds per item sliding up
-    stagger: 0.07,      // seconds between items
+    open: 1.2,          // seconds for the panel to grow
+    openEase: 'power2.inOut', // soft start, soft landing
+    first: 0.5,         // seconds after the click before the first item slides up
+    close: 0.9,
+    ease: 'power2.inOut',
+    items: 1,         // seconds per item sliding up
+    stagger: 0.09,      // seconds between items
     shadow: 80,         // px around the open panel left unclipped, so its shadow shows
     turn: 135,          // degrees the nav plus turns into a cross
-    roll: 0.9,          // seconds for a submenu plus to roll to the right
+    roll: 1.2,          // seconds for a submenu plus to roll to the right
     rolls: 1,           // full turns while rolling, before the last 45 degrees
     tighten: { list: 0.72, footer: 0.53 } // share of the top padding left while a submenu is open
   };
@@ -140,6 +140,11 @@
 
     function drawClip() {
       panel.style.clipPath = 'inset(' + clip.top + 'px ' + clip.right + 'px ' + clip.bottom + 'px ' + clip.left + 'px round ' + radius + ')';
+      // The icon turns dark exactly while the white panel sits behind it, at any speed
+      var box = panel.getBoundingClientRect();
+      var button = toggle.getBoundingClientRect();
+      var covered = box.left + clip.left <= button.left && box.bottom - clip.bottom >= button.bottom;
+      toggle.setAttribute('data-state', covered ? 'open' : 'closed');
     }
 
     function open() {
@@ -170,8 +175,6 @@
       timeline.to(clip, { top: -config.shadow, right: -config.shadow, bottom: -config.shadow, left: -config.shadow, duration: time(config.open), ease: config.openEase, onUpdate: drawClip }, 0);
       timeline.to(toggle, { x: to.x, y: to.y, duration: time(config.open), ease: config.openEase }, 0);
       timeline.to(icon, { rotation: config.turn, duration: time(config.open), ease: config.openEase }, 0);
-      // Dark cross once the white panel sits behind it
-      timeline.call(function () { toggle.setAttribute('data-state', 'open'); }, null, time(0.04));
       timeline.to(reveals, { yPercent: 0, duration: time(config.items), ease: 'power3.out', stagger: time(config.stagger) }, time(config.first));
       if (line) timeline.to(line, { scaleX: 1, duration: time(config.items), ease: 'power3.out' }, time(config.first + reveals.length * config.stagger));
       if (footer) timeline.to(footer, { autoAlpha: 1, y: 0, duration: time(config.items), ease: 'power3.out' }, time(config.first + (reveals.length + 1) * config.stagger));
@@ -198,8 +201,6 @@
       timeline.to(clip, { top: 0, right: 0, bottom: panel.offsetHeight, left: panel.offsetWidth, duration: time(config.close), ease: config.ease, onUpdate: drawClip }, 0);
       timeline.to([toggle], { x: 0, y: 0, duration: time(config.close), ease: config.ease }, 0);
       timeline.to(icon, { rotation: 0, duration: time(config.close), ease: config.ease }, 0);
-      // Back to the nav colour once the white panel has left the icon
-      timeline.call(function () { toggle.setAttribute('data-state', 'closed'); }, null, time(config.close * 0.75));
     }
 
     if (gsap) gsap.set(icon, { transformOrigin: '50% 50%' });
