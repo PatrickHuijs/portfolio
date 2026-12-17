@@ -3191,9 +3191,11 @@ try {
 
     /* Submenus */
     function rollDistance(sub) {
-      // The cross ends up right below the middle of the cross in the panel header
-      var row = sub.plus.parentElement;
-      return row.clientWidth - sub.plus.offsetLeft + row.offsetLeft - (spot ? spot.offsetWidth / 2 : sub.plus.offsetWidth) - sub.plus.offsetWidth / 2;
+      // The cross ends up right below the middle of the cross in the panel header. Centre points, so rotation doesn't matter
+      var row = sub.plus.parentElement.getBoundingClientRect();
+      var plus = sub.plus.getBoundingClientRect();
+      var centre = (plus.left + plus.right) / 2 - gsap.getProperty(sub.plus, 'x');
+      return row.right - (spot ? spot.offsetWidth : plus.width) / 2 - centre;
     }
 
     function tighten(on) {
