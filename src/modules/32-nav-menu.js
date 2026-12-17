@@ -6,6 +6,7 @@
     ease: 'power3.inOut',
     items: 0.7,         // seconds per item sliding up
     stagger: 0.07,      // seconds between items
+    shadow: 80,         // px around the open panel left unclipped, so its shadow shows
     turn: 135,          // degrees the nav plus turns into a cross
     roll: 0.9,          // seconds for a submenu plus to roll to the right
     rolls: 1,           // full turns while rolling, before the last 45 degrees
@@ -146,11 +147,11 @@
         gsap.set(reveals, { yPercent: 130 });
         if (line) gsap.set(line, { scaleX: 0 });
         if (footer) gsap.set(footer, { autoAlpha: 0, y: 24 });
-        gsap.set(panel, { clipPath: 'inset(0% 0% 100% 100% round ' + radius + ')' });
+        gsap.set(panel, { clipPath: 'inset(0px 0px ' + panel.offsetHeight + 'px ' + panel.offsetWidth + 'px round ' + radius + ')' });
       }
       var to = spot ? buttonOffset() : { x: 0, y: 0 };
       timeline = gsap.timeline();
-      timeline.to(panel, { clipPath: 'inset(0% 0% 0% 0% round ' + radius + ')', duration: time(config.open), ease: config.ease }, 0);
+      timeline.to(panel, { clipPath: 'inset(-' + config.shadow + 'px -' + config.shadow + 'px -' + config.shadow + 'px -' + config.shadow + 'px round ' + radius + ')', duration: time(config.open), ease: config.ease }, 0);
       timeline.to(toggle, { x: to.x, y: to.y, duration: time(config.open), ease: config.ease }, 0);
       timeline.to(icon, { rotation: config.turn, duration: time(config.open), ease: config.ease }, 0);
       timeline.to(reveals, { yPercent: 0, duration: time(config.items), ease: 'power3.out', stagger: time(config.stagger) }, time(config.open * 0.45));
@@ -176,7 +177,7 @@
       if (timeline) timeline.kill();
       var radius = window.getComputedStyle(panel).borderTopLeftRadius || '0px';
       timeline = gsap.timeline({ onComplete: closed });
-      timeline.to(panel, { clipPath: 'inset(0% 0% 100% 100% round ' + radius + ')', duration: time(config.close), ease: config.ease }, 0);
+      timeline.to(panel, { clipPath: 'inset(0px 0px ' + panel.offsetHeight + 'px ' + panel.offsetWidth + 'px round ' + radius + ')', duration: time(config.close), ease: config.ease }, 0);
       timeline.to([toggle], { x: 0, y: 0, duration: time(config.close), ease: config.ease }, 0);
       timeline.to(icon, { rotation: 0, duration: time(config.close), ease: config.ease }, 0);
       // Back to the nav colour once the white panel has left the icon
