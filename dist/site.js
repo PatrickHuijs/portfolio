@@ -1,4 +1,4 @@
-/*! Patrick Huijs 2027 site scripts v1.22.0. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-18 */
+/*! Patrick Huijs 2027 site scripts v1.22.1. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-18 */
 // 00-logo-color.js
 try {
 /* LOGO COLOR: client logos are uploaded once, in black. This swaps each marked SVG image for the same SVG inline, with every fill and stroke set to currentColor, so the logo takes the text colour of its class (set natively in Webflow, hover and dark sections included). Mask and clip-path contents are left alone. The img's classes, alt text and size carry over. Runs first; window.phLogoColor resolves when all logos are swapped (the hero intro waits for it, max 1.5s). Hooks: img[data-logo-color] (put it on the logo image in each component or element). Without fetch or on an error the black image simply stays */
@@ -3859,7 +3859,7 @@ try {
     fade: 0.45,
     arrived: 0.97,    // card opacity at which the card counts as arrived
     inView: 0.9,      // visual top must be above this part of the screen
-    ease: 'power1.inOut'
+    ease: 'power1.out'
   };
 
   var uid = 0;
@@ -4021,6 +4021,11 @@ try {
       var dur = Math.max(0.2, at(w.area.x + w.area.width) - at(w.area.x));
       tl.fromTo(rect, { attr: { width: 0 } }, { attr: { width: w.area.width + 1 }, duration: dur, ease: 'none' }, start);
     });
+
+    // Start with the first thing that moves, so every graph begins the moment its card lands
+    var first = Infinity;
+    tl.getChildren(false).forEach(function (c) { first = Math.min(first, c.startTime()); });
+    if (first > 0 && first < Infinity) tl.shiftChildren(-first);
 
     tl.progress(0);
     return tl;

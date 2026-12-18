@@ -10,7 +10,7 @@
     fade: 0.45,
     arrived: 0.97,    // card opacity at which the card counts as arrived
     inView: 0.9,      // visual top must be above this part of the screen
-    ease: 'power1.inOut'
+    ease: 'power1.out'
   };
 
   var uid = 0;
@@ -172,6 +172,11 @@
       var dur = Math.max(0.2, at(w.area.x + w.area.width) - at(w.area.x));
       tl.fromTo(rect, { attr: { width: 0 } }, { attr: { width: w.area.width + 1 }, duration: dur, ease: 'none' }, start);
     });
+
+    // Start with the first thing that moves, so every graph begins the moment its card lands
+    var first = Infinity;
+    tl.getChildren(false).forEach(function (c) { first = Math.min(first, c.startTime()); });
+    if (first > 0 && first < Infinity) tl.shiftChildren(-first);
 
     tl.progress(0);
     return tl;
