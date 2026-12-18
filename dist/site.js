@@ -1,4 +1,4 @@
-/*! Patrick Huijs 2027 site scripts v1.22.5. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-18 */
+/*! Patrick Huijs 2027 site scripts v1.22.6. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-18 */
 // 00-logo-color.js
 try {
 /* LOGO COLOR: client logos are uploaded once, in black. This swaps each marked SVG image for the same SVG inline, with every fill and stroke set to currentColor, so the logo takes the text colour of its class (set natively in Webflow, hover and dark sections included). Mask and clip-path contents are left alone. The img's classes, alt text and size carry over. Runs first; window.phLogoColor resolves when all logos are swapped (the hero intro waits for it, max 1.5s). Hooks: img[data-logo-color] (put it on the logo image in each component or element). Without fetch or on an error the black image simply stays */
@@ -3847,7 +3847,7 @@ try {
 
 // 36-svg-draw.js
 try {
-/* SVG DRAW. Hooks: [data-svg-draw="wrapper"] around cards whose visual is an SVG image (img with an .svg src, set in Webflow as usual). Each SVG is fetched and placed inline, then its box fades in while the graph draws itself left to right once its card has finished arriving (its [data-scroll-stagger="item"] is fully faded in) and 90% of the graph is on screen; graphs that are ready at the same moment start 0.2s apart: lines draw, ticks and labels fade in, dots pop (lowest first), dashed lines, hatching and gradient fills wipe in just behind the lines (hatching inside circles waits until the circles are drawn). Plays again after the card has left the screen downwards. Optional on the wrapper: [data-svg-draw-duration] = sweep length in seconds (default 1.4). Without GSAP, with reduced motion or if the fetch fails, the image stays as it is */
+/* SVG DRAW. Hooks: [data-svg-draw="wrapper"] around cards whose visual is an SVG image (img with an .svg src, set in Webflow as usual). Each SVG is fetched and placed inline, then its box fades in while the graph draws itself left to right once its card has finished arriving (its [data-scroll-stagger="item"] is fully faded in) and 90% of the graph is on screen (70% on mobile); graphs that are ready at the same moment start 0.2s apart (not on mobile): lines draw, ticks and labels fade in, dots pop (lowest first), dashed lines, hatching and gradient fills wipe in just behind the lines (hatching inside circles waits until the circles are drawn). Plays again after the card has left the screen downwards. Optional on the wrapper: [data-svg-draw-duration] = sweep length in seconds (default 1.4). Without GSAP, with reduced motion or if the fetch fails, the image stays as it is */
 (function () {
   var config = {
     sweep: 1.4,       // seconds for the draw to cross the whole graph
@@ -3863,6 +3863,18 @@ try {
     gap: 0.2,         // graphs in one wrapper that are ready together start this many seconds apart
     ease: 'power1.out'
   };
+
+  // Mobile (cards stacked): each graph starts on its own as it scrolls up, a bit earlier and with a shorter box fade
+  var mobile = {
+    query: '(max-width: 767px)',
+    inView: 0.7,
+    boxFade: 1.2,
+    gap: 0
+  };
+
+  function setting(name) {
+    return window.matchMedia(mobile.query).matches && name in mobile ? mobile[name] : config[name];
+  }
 
   var uid = 0;
   var SHAPES = 'path,rect,circle,ellipse,line,polyline,polygon';
@@ -4050,10 +4062,10 @@ try {
       played = true;
       if (player) player.kill();
       var now = gsap.ticker.time;
-      var delay = Math.max(0, group.last + config.gap - now);
+      var delay = Math.max(0, group.last + setting('gap') - now);
       group.last = now + delay;
       player = gsap.timeline({ delay: delay })
-        .fromTo(visual, { opacity: 0 }, { opacity: 1, duration: config.boxFade, ease: 'power1.out' }, 0)
+        .fromTo(visual, { opacity: 0 }, { opacity: 1, duration: setting('boxFade'), ease: 'power1.out' }, 0)
         .to(tl, { progress: 1, duration: tl.duration(), ease: config.ease }, 0);
     }
 
@@ -4073,7 +4085,7 @@ try {
       }
       var r = visual.getBoundingClientRect();
       var onScreen = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0);
-      if (opacityOk() && onScreen >= Math.min(r.height, window.innerHeight) * config.inView) play();
+      if (opacityOk() && onScreen >= Math.min(r.height, window.innerHeight) * setting('inView')) play();
     }
 
     function watch(on) {
