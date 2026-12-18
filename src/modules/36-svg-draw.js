@@ -1,4 +1,4 @@
-/* SVG DRAW. Hooks: [data-svg-draw="wrapper"] around cards whose visual is an SVG image (img with an .svg src, set in Webflow as usual). Each SVG is fetched and placed inline, then fades in while it draws itself left to right once its card has finished arriving (its [data-scroll-stagger="item"] is fully faded in) and 90% of the graph is on screen; graphs that are ready at the same moment start 0.2s apart: lines draw, ticks and labels fade in, dots pop (lowest first), dashed lines, hatching and gradient fills wipe in just behind the lines (hatching inside circles waits until the circles are drawn). Plays again after the card has left the screen downwards. Optional on the wrapper: [data-svg-draw-duration] = sweep length in seconds (default 1.4). Without GSAP, with reduced motion or if the fetch fails, the image stays as it is */
+/* SVG DRAW. Hooks: [data-svg-draw="wrapper"] around cards whose visual is an SVG image (img with an .svg src, set in Webflow as usual). Each SVG is fetched and placed inline, then its box fades in while the graph draws itself left to right once its card has finished arriving (its [data-scroll-stagger="item"] is fully faded in) and 90% of the graph is on screen; graphs that are ready at the same moment start 0.2s apart: lines draw, ticks and labels fade in, dots pop (lowest first), dashed lines, hatching and gradient fills wipe in just behind the lines (hatching inside circles waits until the circles are drawn). Plays again after the card has left the screen downwards. Optional on the wrapper: [data-svg-draw-duration] = sweep length in seconds (default 1.4). Without GSAP, with reduced motion or if the fetch fails, the image stays as it is */
 (function () {
   var config = {
     sweep: 1.4,       // seconds for the draw to cross the whole graph
@@ -7,7 +7,7 @@
     areaLag: 0.3,     // hatching and fills follow the lines by this much
     rise: 0.35,       // extra delay for dots and labels higher up in the graph
     pop: 0.45,
-    graphFade: 0.8,   // the whole graph fades in over this time as it starts drawing
+    boxFade: 1.6,     // the graph's box (background included) fades in over this time as the graph starts
     fade: 0.45,
     arrived: 0.97,    // card opacity at which the card counts as arrived
     inView: 0.9,      // part of the graph that must be on screen before it starts
@@ -180,9 +180,6 @@
     tl.getChildren(false).forEach(function (c) { first = Math.min(first, c.startTime()); });
     if (first > 0 && first < Infinity) tl.shiftChildren(-first);
 
-    // The whole graph also fades in a little while it draws
-    tl.fromTo(svg, { opacity: 0 }, { opacity: 1, duration: config.graphFade, ease: 'power1.out' }, 0);
-
     tl.progress(0);
     return tl;
   }
@@ -206,7 +203,9 @@
       var now = gsap.ticker.time;
       var delay = Math.max(0, group.last + config.gap - now);
       group.last = now + delay;
-      player = gsap.to(tl, { progress: 1, duration: tl.duration(), ease: config.ease, delay: delay });
+      player = gsap.timeline({ delay: delay })
+        .fromTo(visual, { opacity: 0 }, { opacity: 1, duration: config.boxFade, ease: 'power1.out' }, 0)
+        .to(tl, { progress: 1, duration: tl.duration(), ease: config.ease }, 0);
     }
 
     function reset() {
@@ -214,6 +213,7 @@
       played = false;
       if (player) player.kill();
       tl.progress(0);
+      gsap.set(visual, { opacity: 0 });
     }
 
     function check() {
@@ -247,6 +247,7 @@
         var svg = inlineSvg(img, text);
         if (!svg) return;
         tl = build(svg, sweep);
+        gsap.set(visual, { opacity: 0 });
         check();
       })
       .catch(function () {});
