@@ -1,4 +1,4 @@
-/*! Patrick Huijs 2027 site scripts v1.22.7. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-18 */
+/*! Patrick Huijs 2027 site scripts v1.23.0. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-18 */
 // 00-logo-color.js
 try {
 /* LOGO COLOR: client logos are uploaded once, in black. This swaps each marked SVG image for the same SVG inline, with every fill and stroke set to currentColor, so the logo takes the text colour of its class (set natively in Webflow, hover and dark sections included). Mask and clip-path contents are left alone. The img's classes, alt text and size carry over. Runs first; window.phLogoColor resolves when all logos are swapped (the hero intro waits for it, max 1.5s). Hooks: img[data-logo-color] (put it on the logo image in each component or element). Without fetch or on an error the black image simply stays */
@@ -1218,7 +1218,7 @@ try {
 
 // 13-compare-toggle.js
 try {
-/* COMPARE TOGGLE (based on Osmo Supply: Toggle Switch): segmented toggle where each button keeps its own width; the pill slides to the selected button and grows or shrinks to its width. It switches one chart between options: the bars grow and shrink, and the label at the end of each bar and the legend text move up and out while the new text comes up from below. Hooks: [data-toggle-init] (toggle wrapper, position relative), [data-toggle-bg] (the pill, absolute at the left edge; the script sets its position and width), [data-toggle-btn] (each button; [data-toggle-active] = selected on load, [data-toggle-legend] = legend text for that option). In the same section: [data-toggle-legend-target] (legend text that changes), [data-compare-bar] with [data-compare-width-2], [data-compare-width-3] (bar width per option, e.g. 45%), [data-compare-text] with [data-compare-text-2], [data-compare-text-3] (label per option). Option 1 values are the bar width and label on the page itself; an empty value keeps option 1 */
+/* COMPARE TOGGLE (based on Osmo Supply: Toggle Switch): segmented toggle where each button keeps its own width; the pill slides to the selected button and grows or shrinks to its width. It switches one chart between options: the bars grow and shrink, and the label at the end of each bar and the legend text move up and out while the new text comes up from below. Hooks: [data-toggle-init] (toggle wrapper, position relative), [data-toggle-bg] (the pill, absolute at the left edge; the script sets its position and width), [data-toggle-btn] (each button; [data-toggle-active] = selected on load, [data-toggle-legend] = legend text for that option). In the same section: [data-toggle-legend-target] (legend text that changes), [data-compare-bar] with [data-compare-width-2], [data-compare-width-3] (bar width per option, e.g. 45%), [data-compare-text] with [data-compare-text-2], [data-compare-text-3] (label per option). Option 1 values are the bar width and label on the page itself; an empty value keeps option 1. Swipe (touch screens): [data-compare-swipe] on the chart card in the same section; swipe left for the next option, right for the previous one. The card follows the finger a little and springs back; at the first or last option it only gives a small rubber-band pull */
 (function () {
   var config = {
     pillDuration: 0.5,
@@ -1227,7 +1227,11 @@ try {
     barEase: 'expo.out',
     labelOut: 0.25,   // seconds the old text takes to move up and out (bar labels and legend)
     labelIn: 0.45,    // seconds the new text takes to come up from below
-    labelShift: 100   // how far the texts travel, in % of their own height
+    labelShift: 100,  // how far the texts travel, in % of their own height
+    swipeMin: 40,     // px a swipe must travel to switch option
+    swipeDrag: 0.25,  // how much the card follows the finger
+    swipeEdge: 0.08,  // follow amount when there is no option in that direction
+    swipeBack: 0.5    // seconds for the card to spring back
   };
 
   function slice(list) {
@@ -1353,6 +1357,64 @@ try {
           setActive(next, animate);
           buttons[next].focus();
         });
+      });
+
+      // Swipe on the chart card (touch only): left = next option, right = previous
+      slice(scope.querySelectorAll('[data-compare-swipe]')).forEach(function (area) {
+        var startX = 0;
+        var startY = 0;
+        var dx = 0;
+        var tracking = false;
+        var horizontal = null;
+
+        area.style.touchAction = 'pan-y';
+
+        function target(delta) {
+          return activeIndex + (delta < 0 ? 1 : -1);
+        }
+
+        area.addEventListener('touchstart', function (event) {
+          if (event.touches.length !== 1) return;
+          tracking = true;
+          horizontal = null;
+          dx = 0;
+          startX = event.touches[0].clientX;
+          startY = event.touches[0].clientY;
+          if (animate) gsap.killTweensOf(area, 'x');
+        }, { passive: true });
+
+        area.addEventListener('touchmove', function (event) {
+          if (!tracking) return;
+          var x = event.touches[0].clientX - startX;
+          var y = event.touches[0].clientY - startY;
+          if (horizontal === null) {
+            if (Math.abs(x) < 8 && Math.abs(y) < 8) return;
+            horizontal = Math.abs(x) > Math.abs(y);
+            if (!horizontal) {
+              tracking = false;
+              return;
+            }
+          }
+          dx = x;
+          if (animate) {
+            var next = target(dx);
+            var edge = next < 0 || next >= count;
+            gsap.set(area, { x: dx * (edge ? config.swipeEdge : config.swipeDrag) });
+          }
+        }, { passive: true });
+
+        function end() {
+          if (!tracking) return;
+          tracking = false;
+          if (horizontal) {
+            var next = target(dx);
+            if (Math.abs(dx) >= config.swipeMin && next >= 0 && next < count) setActive(next, animate);
+          }
+          if (animate) gsap.to(area, { x: 0, duration: config.swipeBack, ease: 'power3.out' });
+        }
+
+        area.addEventListener('touchend', end);
+        area.addEventListener('touchcancel', end);
       });
 
       setActive(activeIndex, false);
