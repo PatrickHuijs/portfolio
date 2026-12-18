@@ -2,7 +2,7 @@
 (function () {
   var config = {
     sweep: 1.4,       // seconds for the draw to cross the whole graph
-    loop: 0.9,        // seconds to draw a closed shape (circle)
+    loop: 1.6,        // seconds to draw a closed shape (circle); the circles graph plays slower on purpose
     lineMin: 0.3,     // shortest line draw
     areaLag: 0.3,     // hatching and fills follow the lines by this much
     rise: 0.35,       // extra delay for dots and labels higher up in the graph
