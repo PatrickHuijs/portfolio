@@ -50,10 +50,11 @@
     }
 
     gsap.set(gridTexts, { visibility: 'visible' });
+    // Visibility is set explicitly (not autoAlpha's "inherit"): the hide-before-load CSS also hides the tiles' slot wrapper
     gsap.fromTo(items,
-      { autoAlpha: 0, y: config.item.y },
+      { opacity: 0, y: config.item.y, visibility: 'visible' },
       {
-        autoAlpha: 1,
+        opacity: 1,
         y: 0,
         duration: config.item.duration,
         ease: config.item.ease,
