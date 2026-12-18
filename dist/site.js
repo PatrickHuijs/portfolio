@@ -1,4 +1,4 @@
-/*! Patrick Huijs 2027 site scripts v1.20.0. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-18 */
+/*! Patrick Huijs 2027 site scripts v1.19.0. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-18 */
 // 00-logo-color.js
 try {
 /* LOGO COLOR: client logos are uploaded once, in black. This swaps each marked SVG image for the same SVG inline, with every fill and stroke set to currentColor, so the logo takes the text colour of its class (set natively in Webflow, hover and dark sections included). Mask and clip-path contents are left alone. The img's classes, alt text and size carry over. Runs first; window.phLogoColor resolves when all logos are swapped (the hero intro waits for it, max 1.5s). Hooks: img[data-logo-color] (put it on the logo image in each component or element). Without fetch or on an error the black image simply stays */
@@ -3635,4 +3635,52 @@ try {
 })();
 } catch (error) {
   console.error('[ph-site] 33-side-panel.js', error);
+}
+
+// 34-footer-parallax.js
+try {
+/* FOOTER PARALLAX (after Osmo's Footer Parallax Effect): while the footer scrolls into view, its content slides up from a quarter of its height lower down in the clip of the footer (so it seems to come out from under the page), and a dark layer over it fades from half to none. Hooks in the Footer component: [data-footer-parallax="wrap"] (the clipping root, also the scroll trigger), [data-footer-parallax="inner"] (the footer that moves), [data-footer-parallax="dark"] (the dark layer, opacity 0 natively). Without GSAP/ScrollTrigger or with reduced motion the footer just sits still */
+(function () {
+  var config = {
+    shift: -25,   // percent of the footer height the content starts above its place
+    dark: 0.5     // opacity of the dark layer at the start
+  };
+
+  function hook(root, name) {
+    return root.querySelector('[data-footer-parallax="' + name + '" i]');
+  }
+
+  function init() {
+    if (!window.gsap || !window.ScrollTrigger) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    gsap.registerPlugin(ScrollTrigger);
+
+    document.querySelectorAll('[data-footer-parallax="wrap" i]').forEach(function (wrap) {
+      if (wrap.dataset.footerParallaxReady) return;
+      wrap.dataset.footerParallaxReady = 'true';
+      var inner = hook(wrap, 'inner');
+      var dark = hook(wrap, 'dark');
+      if (!inner && !dark) return;
+
+      var timeline = gsap.timeline({
+        scrollTrigger: {
+          trigger: wrap,
+          start: 'clamp(top bottom)',
+          end: 'clamp(top top)',
+          scrub: true
+        }
+      });
+      if (inner) timeline.from(inner, { yPercent: config.shift, ease: 'none' }, 0);
+      if (dark) timeline.from(dark, { opacity: config.dark, ease: 'none' }, 0);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+} catch (error) {
+  console.error('[ph-site] 34-footer-parallax.js', error);
 }
