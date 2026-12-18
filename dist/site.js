@@ -1,4 +1,4 @@
-/*! Patrick Huijs 2027 site scripts v1.18.0. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-17 */
+/*! Patrick Huijs 2027 site scripts v1.19.0. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-18 */
 // 00-logo-color.js
 try {
 /* LOGO COLOR: client logos are uploaded once, in black. This swaps each marked SVG image for the same SVG inline, with every fill and stroke set to currentColor, so the logo takes the text colour of its class (set natively in Webflow, hover and dark sections included). Mask and clip-path contents are left alone. The img's classes, alt text and size carry over. Runs first; window.phLogoColor resolves when all logos are swapped (the hero intro waits for it, max 1.5s). Hooks: img[data-logo-color] (put it on the logo image in each component or element). Without fetch or on an error the black image simply stays */
@@ -151,7 +151,8 @@ try {
     lines: { duration: 0.8, stagger: 0.08 },
     words: { duration: 0.6, stagger: 0.06 },
     chars: { duration: 0.4, stagger: 0.01 },
-    blur: { duration: 1.1, stagger: 0.08 }
+    blur: { duration: 1.1, stagger: 0.08 },
+    intro: { duration: 1.2, stagger: 0.1, delay: 0.2 }  // lines that are in view on load
   };
   var selector = '[data-split="heading" i], [data-split-reveal]:not([data-split-reveal=""]):not([data-split-reveal="none" i])';
 
@@ -162,7 +163,7 @@ try {
 
   function typeOf(el) {
     var type = (el.getAttribute('data-split-reveal') || 'lines').trim().toLowerCase();
-    return config[type] ? type : 'lines';
+    return config[type] && type !== 'intro' ? type : 'lines';
   }
 
   function init() {
@@ -209,6 +210,12 @@ try {
           vars.duration = config[type].duration;
           vars.stagger = config[type].stagger;
           vars.delay = inView ? 0.1 : 0;
+          // Lines in view on load (the hero H1): the slower intro timing of the old site
+          if (inView && type === 'lines') {
+            vars.duration = config.intro.duration;
+            vars.stagger = config.intro.stagger;
+            vars.delay = config.intro.delay;
+          }
           if (!inView) {
             vars.scrollTrigger = {
               trigger: heading,
@@ -1705,14 +1712,11 @@ try {
 
 // 18-hero-intro.js
 try {
-/* HERO INTRO (home hero, runs once on load): the eyebrow slides up out of a mask; the logo grid builds as a diagonal wave from the top left (each tile scales up slightly and fades in, its logo moves with it, no separate logo blur), and the text in the grid slides up out of a mask with its tile. The H1 runs its own blur reveal (TEXT SPLIT). Hooks: [data-hero-intro="text"] (lines slide up), [data-hero-intro="fade"] (fades in and rises a little right after the H1 words, e.g. the hero button), [data-hero-intro="grid"] (its children are the tiles, also through a display: contents slot wrapper; waits for window.phLogoColor so the logos are already recoloured). Hide-before-load CSS lives in the hidden embed at the top of the home hero section. Without GSAP or with reduced motion everything shows at once */
+/* HERO INTRO (home hero, runs once on load), same feel as the old patrickhuijs.com: the H1 reveals line by line out of a mask (TEXT SPLIT, Heading Animation prop "lines"), then the rest of the hero fades up one after the other: eyebrow, button, then the logo grid tile by tile in reading order (each tile fades in and rises a little, its logo and text move with it). Hooks: [data-hero-intro="text"] and [data-hero-intro="fade"] (fade up in DOM order; text inside the grid moves with its tile), [data-hero-intro="grid"] (its children are the tiles, also through a display: contents slot wrapper; waits for window.phLogoColor so the logos are already recoloured). Hide-before-load CSS lives in the hidden embed at the top of the home hero section. Without GSAP or with reduced motion everything shows at once */
 (function () {
   var config = {
-    delay: 0.1,                                                   // matches the H1 blur reveal start
-    text: { duration: 0.9, stagger: 0.08 },                       // eyebrow and grid text, lines sliding up
-    fade: { start: 0.55, duration: 1.2, y: '0.75rem' },            // hero button: comes in while the last H1 words sharpen
-    tiles: { start: 0.2, duration: 1.6, amount: 0.4, scale: 0.97, y: '0rem' },
-    gridText: { offset: 0.25 }                                    // text in a tile starts this long after the tiles
+    start: 0.65,                                       // after the first H1 line is up (old site: 0.65s)
+    item: { duration: 0.9, stagger: 0.08, y: '1.25rem', ease: 'power3.out' }
   };
 
   function slice(list) {
@@ -1739,8 +1743,16 @@ try {
       });
     }
 
+    // Text inside the grid moves with its tile; the other hooks fade up in DOM order, then the tiles
+    var gridTexts = texts.filter(function (el) { return grid && grid.contains(el); });
+    var items = texts.concat(fades).filter(function (el) { return gridTexts.indexOf(el) === -1; });
+    items.sort(function (a, b) {
+      return a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+    });
+    items = items.concat(tiles);
+
     function showAll() {
-      texts.concat(fades, tiles).forEach(function (el) {
+      items.concat(gridTexts).forEach(function (el) {
         el.style.visibility = 'visible';
       });
     }
@@ -1751,56 +1763,19 @@ try {
       return;
     }
 
-    var tl = gsap.timeline({ delay: config.delay, defaults: { ease: 'expo.out' } });
-    var tilesAt = config.tiles.start;
-
-    // Eyebrow and grid text: lines slide up out of a mask; the split is undone afterwards
-    texts.forEach(function (el) {
-      var inGrid = grid && grid.contains(el);
-      var at = inGrid ? tilesAt + config.gridText.offset : 0;
-      tl.set(el, { visibility: 'visible' }, at);
-
-      if (window.SplitText) {
-        gsap.registerPlugin(SplitText);
-        var split = SplitText.create(el, { type: 'lines', mask: 'lines', linesClass: 'line' });
-        tl.from(split.lines, {
-          yPercent: 110,
-          duration: config.text.duration,
-          stagger: config.text.stagger,
-          onComplete: function () {
-            split.revert();
-          }
-        }, at);
-      } else {
-        tl.from(el, { yPercent: 40, opacity: 0, duration: config.text.duration, clearProps: 'transform,opacity' }, at);
+    gsap.set(gridTexts, { visibility: 'visible' });
+    gsap.fromTo(items,
+      { autoAlpha: 0, y: config.item.y },
+      {
+        autoAlpha: 1,
+        y: 0,
+        duration: config.item.duration,
+        ease: config.item.ease,
+        stagger: config.item.stagger,
+        delay: config.start,
+        clearProps: 'transform,opacity'
       }
-    });
-
-    // Button: fades in and rises a little
-    if (fades.length) {
-      tl.set(fades, { visibility: 'visible' }, config.fade.start);
-      tl.from(fades, {
-        opacity: 0,
-        y: config.fade.y,
-        duration: config.fade.duration,
-        ease: 'power3.out',
-        clearProps: 'transform,opacity'
-      }, config.fade.start);
-    }
-
-    // Tiles: a diagonal wave from the top left
-    if (tiles.length) {
-      tl.set(tiles, { visibility: 'visible' }, tilesAt);
-      tl.from(tiles, {
-        opacity: 0,
-        scale: config.tiles.scale,
-        y: config.tiles.y,
-        duration: config.tiles.duration,
-        stagger: { grid: 'auto', from: 'start', amount: config.tiles.amount },
-        clearProps: 'transform,opacity'
-      }, tilesAt);
-    }
-
+    );
   }
 
   function start() {

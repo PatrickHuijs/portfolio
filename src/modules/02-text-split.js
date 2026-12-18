@@ -4,7 +4,8 @@
     lines: { duration: 0.8, stagger: 0.08 },
     words: { duration: 0.6, stagger: 0.06 },
     chars: { duration: 0.4, stagger: 0.01 },
-    blur: { duration: 1.1, stagger: 0.08 }
+    blur: { duration: 1.1, stagger: 0.08 },
+    intro: { duration: 1.2, stagger: 0.1, delay: 0.2 }  // lines that are in view on load
   };
   var selector = '[data-split="heading" i], [data-split-reveal]:not([data-split-reveal=""]):not([data-split-reveal="none" i])';
 
@@ -15,7 +16,7 @@
 
   function typeOf(el) {
     var type = (el.getAttribute('data-split-reveal') || 'lines').trim().toLowerCase();
-    return config[type] ? type : 'lines';
+    return config[type] && type !== 'intro' ? type : 'lines';
   }
 
   function init() {
@@ -62,6 +63,12 @@
           vars.duration = config[type].duration;
           vars.stagger = config[type].stagger;
           vars.delay = inView ? 0.1 : 0;
+          // Lines in view on load (the hero H1): the slower intro timing of the old site
+          if (inView && type === 'lines') {
+            vars.duration = config.intro.duration;
+            vars.stagger = config.intro.stagger;
+            vars.delay = config.intro.delay;
+          }
           if (!inView) {
             vars.scrollTrigger = {
               trigger: heading,
