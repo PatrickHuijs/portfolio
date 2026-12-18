@@ -1,4 +1,4 @@
-/*! Patrick Huijs 2027 site scripts v1.19.1. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-18 */
+/*! Patrick Huijs 2027 site scripts v1.20.0. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-18 */
 // 00-logo-color.js
 try {
 /* LOGO COLOR: client logos are uploaded once, in black. This swaps each marked SVG image for the same SVG inline, with every fill and stroke set to currentColor, so the logo takes the text colour of its class (set natively in Webflow, hover and dark sections included). Mask and clip-path contents are left alone. The img's classes, alt text and size carry over. Runs first; window.phLogoColor resolves when all logos are swapped (the hero intro waits for it, max 1.5s). Hooks: img[data-logo-color] (put it on the logo image in each component or element). Without fetch or on an error the black image simply stays */
@@ -2998,7 +2998,7 @@ try {
 
 // 31-scroll-steps.js
 try {
-/* SCROLL STEPS: text steps on the left scroll past while the visual on the right stays in view. The visuals lie on top of each other; when a step comes into view the current visual crossfades to that step's visual, and once it is in, its How it works animation plays (the same one as on the homepage, from 25-how-visuals.js). It plays again every time a step becomes active, also when scrolling back up. Below 768px every visual sits above its own text and plays once when it scrolls into view, like the homepage. With reduced motion the visuals switch without a fade and without animation. Hooks: [data-scroll-steps="wrap"] (the section part), "step" (one per step), "content" (its text) and "visual" (the box that fades). Start state (only the first visual shows) lives in the hidden embed inside the wrap */
+/* SCROLL STEPS: text steps on the left scroll past while the visual on the right stays in view. The visuals lie on top of each other; when a step comes into view the current visual crossfades to that step's visual, and once it is in, its How it works animation plays (the same one as on the homepage, from 25-how-visuals.js). It plays again every time a step becomes active, also when scrolling back up. Below 768px every visual sits above its own text and plays once when it scrolls into view, like the homepage. With reduced motion the visuals switch without a fade and without animation. On desktop the step texts fade too: the active one is at 100% opacity, the others at 30%. Hooks: [data-scroll-steps="wrap"] (the section part), "step" (one per step), "content" (its text) and "visual" (the box that fades). Start state (only the first visual shows) lives in the hidden embed inside the wrap */
 (function () {
   var config = {
     desktop: '(min-width: 768px)',
@@ -3006,6 +3006,7 @@ try {
     line: 'top 60%', // a step becomes active when the top of its text passes this line
     first: 'top 75%', // the first visual plays when the section reaches this point
     fade: 0.6,
+    dim: 0.3, // opacity of the step texts that are not active (desktop)
     fadeOutDelay: 0.15, // the old visual leaves a bit later, so the background never shines through
     playDelay: 0.35 // the animation starts when the new visual is mostly in
   };
@@ -3063,6 +3064,12 @@ try {
         prepare(steps[index]);
         steps.forEach(function (step, i) {
           var on = i === index;
+          gsap.to(step.content, {
+            opacity: on ? 1 : config.dim,
+            duration: reduce ? 0 : config.fade,
+            ease: 'power1.inOut',
+            overwrite: true
+          });
           gsap.to(step.visual, {
             autoAlpha: on ? 1 : 0,
             duration: reduce ? 0 : config.fade,
@@ -3077,6 +3084,7 @@ try {
 
       steps.forEach(function (step, i) {
         gsap.set(step.visual, { autoAlpha: i === 0 ? 1 : 0 });
+        gsap.set(step.content, { opacity: i === 0 ? 1 : config.dim });
       });
       prepare(steps[0]);
 
@@ -3106,8 +3114,9 @@ try {
         triggers.forEach(function (trigger) { trigger.kill(); });
         steps.forEach(function (step) {
           clear(step);
-          gsap.killTweensOf(step.visual);
+          gsap.killTweensOf([step.visual, step.content]);
           gsap.set(step.visual, { clearProps: 'opacity,visibility' });
+          gsap.set(step.content, { clearProps: 'opacity' });
         });
       };
     });
