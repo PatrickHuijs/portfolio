@@ -1,4 +1,4 @@
-/*! Patrick Huijs 2027 site scripts v1.22.3. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-18 */
+/*! Patrick Huijs 2027 site scripts v1.22.4. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-18 */
 // 00-logo-color.js
 try {
 /* LOGO COLOR: client logos are uploaded once, in black. This swaps each marked SVG image for the same SVG inline, with every fill and stroke set to currentColor, so the logo takes the text colour of its class (set natively in Webflow, hover and dark sections included). Mask and clip-path contents are left alone. The img's classes, alt text and size carry over. Runs first; window.phLogoColor resolves when all logos are swapped (the hero intro waits for it, max 1.5s). Hooks: img[data-logo-color] (put it on the logo image in each component or element). Without fetch or on an error the black image simply stays */
@@ -3847,7 +3847,7 @@ try {
 
 // 36-svg-draw.js
 try {
-/* SVG DRAW. Hooks: [data-svg-draw="wrapper"] around cards whose visual is an SVG image (img with an .svg src, set in Webflow as usual). Each SVG is fetched and placed inline, then draws itself left to right once its card has finished arriving (its [data-scroll-stagger="item"] is fully faded in) and 90% of the graph is on screen; graphs that are ready at the same moment start 0.2s apart: lines draw, ticks and labels fade in, dots pop (lowest first), dashed lines, hatching and gradient fills wipe in just behind the lines (hatching inside circles waits until the circles are drawn). Plays again after the card has left the screen downwards. Optional on the wrapper: [data-svg-draw-duration] = sweep length in seconds (default 1.4). Without GSAP, with reduced motion or if the fetch fails, the image stays as it is */
+/* SVG DRAW. Hooks: [data-svg-draw="wrapper"] around cards whose visual is an SVG image (img with an .svg src, set in Webflow as usual). Each SVG is fetched and placed inline, then fades in while it draws itself left to right once its card has finished arriving (its [data-scroll-stagger="item"] is fully faded in) and 90% of the graph is on screen; graphs that are ready at the same moment start 0.2s apart: lines draw, ticks and labels fade in, dots pop (lowest first), dashed lines, hatching and gradient fills wipe in just behind the lines (hatching inside circles waits until the circles are drawn). Plays again after the card has left the screen downwards. Optional on the wrapper: [data-svg-draw-duration] = sweep length in seconds (default 1.4). Without GSAP, with reduced motion or if the fetch fails, the image stays as it is */
 (function () {
   var config = {
     sweep: 1.4,       // seconds for the draw to cross the whole graph
@@ -3856,6 +3856,7 @@ try {
     areaLag: 0.3,     // hatching and fills follow the lines by this much
     rise: 0.35,       // extra delay for dots and labels higher up in the graph
     pop: 0.45,
+    graphFade: 0.8,   // the whole graph fades in over this time as it starts drawing
     fade: 0.45,
     arrived: 0.97,    // card opacity at which the card counts as arrived
     inView: 0.9,      // part of the graph that must be on screen before it starts
@@ -4027,6 +4028,9 @@ try {
     var first = Infinity;
     tl.getChildren(false).forEach(function (c) { first = Math.min(first, c.startTime()); });
     if (first > 0 && first < Infinity) tl.shiftChildren(-first);
+
+    // The whole graph also fades in a little while it draws
+    tl.fromTo(svg, { opacity: 0 }, { opacity: 1, duration: config.graphFade, ease: 'power1.out' }, 0);
 
     tl.progress(0);
     return tl;
