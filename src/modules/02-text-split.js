@@ -1,11 +1,12 @@
-/* TEXT SPLIT: heading reveals. Hooks: [data-split-reveal="blur|lines|words|chars"] (Heading component > Animation prop; "none" or empty = off), legacy [data-split="heading"] (default lines). blur = words slide in from the left and fade from blurred to sharp, one by one. Hide-before-load CSS lives in Global Custom Code > Basics */
+/* TEXT SPLIT: heading reveals. Hooks: [data-split-reveal="blur|lines|words|chars"] (Heading component > Animation prop; "none" or empty = off), legacy [data-split="heading"] (default lines). Headings inside [data-footer-parallax="wrap"] start on the footer's position (config.footer). blur = words slide in from the left and fade from blurred to sharp, one by one. Hide-before-load CSS lives in Global Custom Code > Basics */
 (function () {
   var config = {
     lines: { duration: 0.8, stagger: 0.08 },
     words: { duration: 0.6, stagger: 0.06 },
     chars: { duration: 0.4, stagger: 0.01 },
     blur: { duration: 1.1, stagger: 0.08 },
-    intro: { duration: 1.2, stagger: 0.1, delay: 0.2 }  // lines that are in view on load
+    intro: { duration: 1.2, stagger: 0.1, delay: 0.2 },  // lines that are in view on load
+    footer: '60%'  // headings in the footer start when the footer's top reaches this point of the screen
   };
   var selector = '[data-split="heading" i], [data-split-reveal]:not([data-split-reveal=""]):not([data-split-reveal="none" i])';
 
@@ -70,9 +71,11 @@
             vars.delay = config.intro.delay;
           }
           if (!inView) {
+            // Inside the footer parallax the heading is still shifted when ScrollTrigger measures it, so time it on the footer itself
+            var footer = heading.closest('[data-footer-parallax="wrap" i]');
             vars.scrollTrigger = {
-              trigger: heading,
-              start: 'clamp(top 80%)',
+              trigger: footer || heading,
+              start: footer ? 'clamp(top ' + config.footer + ')' : 'clamp(top 80%)',
               once: true
             };
           }

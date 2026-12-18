@@ -1,4 +1,4 @@
-/*! Patrick Huijs 2027 site scripts v1.19.0. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-18 */
+/*! Patrick Huijs 2027 site scripts v1.19.1. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-18 */
 // 00-logo-color.js
 try {
 /* LOGO COLOR: client logos are uploaded once, in black. This swaps each marked SVG image for the same SVG inline, with every fill and stroke set to currentColor, so the logo takes the text colour of its class (set natively in Webflow, hover and dark sections included). Mask and clip-path contents are left alone. The img's classes, alt text and size carry over. Runs first; window.phLogoColor resolves when all logos are swapped (the hero intro waits for it, max 1.5s). Hooks: img[data-logo-color] (put it on the logo image in each component or element). Without fetch or on an error the black image simply stays */
@@ -145,14 +145,15 @@ try {
 
 // 02-text-split.js
 try {
-/* TEXT SPLIT: heading reveals. Hooks: [data-split-reveal="blur|lines|words|chars"] (Heading component > Animation prop; "none" or empty = off), legacy [data-split="heading"] (default lines). blur = words slide in from the left and fade from blurred to sharp, one by one. Hide-before-load CSS lives in Global Custom Code > Basics */
+/* TEXT SPLIT: heading reveals. Hooks: [data-split-reveal="blur|lines|words|chars"] (Heading component > Animation prop; "none" or empty = off), legacy [data-split="heading"] (default lines). Headings inside [data-footer-parallax="wrap"] start on the footer's position (config.footer). blur = words slide in from the left and fade from blurred to sharp, one by one. Hide-before-load CSS lives in Global Custom Code > Basics */
 (function () {
   var config = {
     lines: { duration: 0.8, stagger: 0.08 },
     words: { duration: 0.6, stagger: 0.06 },
     chars: { duration: 0.4, stagger: 0.01 },
     blur: { duration: 1.1, stagger: 0.08 },
-    intro: { duration: 1.2, stagger: 0.1, delay: 0.2 }  // lines that are in view on load
+    intro: { duration: 1.2, stagger: 0.1, delay: 0.2 },  // lines that are in view on load
+    footer: '60%'  // headings in the footer start when the footer's top reaches this point of the screen
   };
   var selector = '[data-split="heading" i], [data-split-reveal]:not([data-split-reveal=""]):not([data-split-reveal="none" i])';
 
@@ -217,9 +218,11 @@ try {
             vars.delay = config.intro.delay;
           }
           if (!inView) {
+            // Inside the footer parallax the heading is still shifted when ScrollTrigger measures it, so time it on the footer itself
+            var footer = heading.closest('[data-footer-parallax="wrap" i]');
             vars.scrollTrigger = {
-              trigger: heading,
-              start: 'clamp(top 80%)',
+              trigger: footer || heading,
+              start: footer ? 'clamp(top ' + config.footer + ')' : 'clamp(top 80%)',
               once: true
             };
           }
