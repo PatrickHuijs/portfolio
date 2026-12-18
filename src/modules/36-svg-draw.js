@@ -1,4 +1,4 @@
-/* SVG DRAW. Hooks: [data-svg-draw="wrapper"] around cards whose visual is an SVG image (img with an .svg src, set in Webflow as usual). Each SVG is fetched and placed inline, then draws itself left to right once its card has finished arriving (its [data-scroll-stagger="item"] is fully faded in) and its visual is in view: lines draw, ticks and labels fade in, dots pop (lowest first), dashed lines, hatching and gradient fills wipe in just behind the lines (hatching inside circles waits until the circles are drawn). Plays again after the card has left the screen downwards. Optional on the wrapper: [data-svg-draw-duration] = sweep length in seconds (default 1.4). Without GSAP, with reduced motion or if the fetch fails, the image stays as it is */
+/* SVG DRAW. Hooks: [data-svg-draw="wrapper"] around cards whose visual is an SVG image (img with an .svg src, set in Webflow as usual). Each SVG is fetched and placed inline, then draws itself left to right once its card has finished arriving (its [data-scroll-stagger="item"] is fully faded in) and 90% of the graph is on screen; graphs that are ready at the same moment start 0.2s apart: lines draw, ticks and labels fade in, dots pop (lowest first), dashed lines, hatching and gradient fills wipe in just behind the lines (hatching inside circles waits until the circles are drawn). Plays again after the card has left the screen downwards. Optional on the wrapper: [data-svg-draw-duration] = sweep length in seconds (default 1.4). Without GSAP, with reduced motion or if the fetch fails, the image stays as it is */
 (function () {
   var config = {
     sweep: 1.4,       // seconds for the draw to cross the whole graph
@@ -9,7 +9,8 @@
     pop: 0.45,
     fade: 0.45,
     arrived: 0.97,    // card opacity at which the card counts as arrived
-    inView: 0.9,      // visual top must be above this part of the screen
+    inView: 0.9,      // part of the graph that must be on screen before it starts
+    gap: 0.2,         // graphs in one wrapper that are ready together start this many seconds apart
     ease: 'power1.out'
   };
 
@@ -182,7 +183,7 @@
     return tl;
   }
 
-  function setup(img, sweep) {
+  function setup(img, sweep, group) {
     var visual = img.parentNode;
     var item = img.closest('[data-scroll-stagger="item" i]');
     var tl = null;
@@ -198,7 +199,10 @@
       if (!tl || played) return;
       played = true;
       if (player) player.kill();
-      player = gsap.to(tl, { progress: 1, duration: tl.duration(), ease: config.ease });
+      var now = gsap.ticker.time;
+      var delay = Math.max(0, group.last + config.gap - now);
+      group.last = now + delay;
+      player = gsap.to(tl, { progress: 1, duration: tl.duration(), ease: config.ease, delay: delay });
     }
 
     function reset() {
@@ -214,7 +218,9 @@
         if (item && parseFloat(gsap.getProperty(item, 'opacity')) < 0.05) reset();
         return;
       }
-      if (opacityOk() && visual.getBoundingClientRect().top < window.innerHeight * config.inView) play();
+      var r = visual.getBoundingClientRect();
+      var onScreen = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0);
+      if (opacityOk() && onScreen >= Math.min(r.height, window.innerHeight) * config.inView) play();
     }
 
     function watch(on) {
@@ -250,9 +256,10 @@
     gsap.utils.toArray('[data-svg-draw="wrapper" i]').forEach(function (wrapper) {
       var sweep = parseFloat(wrapper.getAttribute('data-svg-draw-duration'));
       if (isNaN(sweep) || sweep <= 0) sweep = config.sweep;
+      var group = { last: -Infinity };
       [].slice.call(wrapper.querySelectorAll('img')).forEach(function (img) {
         var src = (img.getAttribute('src') || img.currentSrc || '').split('?')[0];
-        if (/\.svg$/i.test(src)) setup(img, sweep);
+        if (/\.svg$/i.test(src)) setup(img, sweep, group);
       });
     });
   }
