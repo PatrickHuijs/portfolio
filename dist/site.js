@@ -1,4 +1,4 @@
-/*! Patrick Huijs 2027 site scripts v1.26.0. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-22 */
+/*! Patrick Huijs 2027 site scripts v1.27.0. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-22 */
 // 00-logo-color.js
 try {
 /* LOGO COLOR: client logos are uploaded once, in black. This swaps each marked SVG image for the same SVG inline, with every fill and stroke set to currentColor, so the logo takes the text colour of its class (set natively in Webflow, hover and dark sections included). Mask and clip-path contents are left alone. The img's classes, alt text and size carry over. Runs first; window.phLogoColor resolves when all logos are swapped (the hero intro waits for it, max 1.5s). Hooks: img[data-logo-color] (put it on the logo image in each component or element). Without fetch or on an error the black image simply stays */
@@ -4365,4 +4365,55 @@ try {
 })();
 } catch (error) {
   console.error('[ph-site] 37-svg-visuals.js', error);
+}
+
+// 38-layout-refresh.js
+try {
+/* LAYOUT REFRESH: keeps every scroll animation on its real position. ScrollTrigger measures the page once at load, but lazy images (e.g. the large visuals on the case pages) give the page its full height later, so everything below them (footer reveal, footer parallax) would play far too early. When the height of the page changes, all positions are measured again. No hooks: works on every page. Without GSAP/ScrollTrigger it does nothing */
+(function () {
+  var config = {
+    delay: 120,     // ms the height has to be stable before measuring again
+    maxWait: 400,   // ms after which it measures anyway, so a row of loading images can't postpone it
+    threshold: 4    // px: smaller changes are ignored
+  };
+
+  function init() {
+    if (!window.gsap || !window.ScrollTrigger || !window.ResizeObserver) return;
+    var measured = -1; // the first callback only stores the height
+    var timer = 0;
+    var waitingSince = 0;
+
+    function height() {
+      return document.body.offsetHeight;
+    }
+
+    function refresh() {
+      timer = 0;
+      waitingSince = 0;
+      if (Math.abs(height() - measured) < config.threshold) return;
+      ScrollTrigger.refresh();
+      measured = height();
+    }
+
+    new ResizeObserver(function () {
+      if (measured < 0) {
+        measured = height();
+        return;
+      }
+      if (Math.abs(height() - measured) < config.threshold) return;
+      var now = Date.now();
+      if (!waitingSince) waitingSince = now;
+      clearTimeout(timer);
+      timer = setTimeout(refresh, Math.max(0, Math.min(config.delay, waitingSince + config.maxWait - now)));
+    }).observe(document.body);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+} catch (error) {
+  console.error('[ph-site] 38-layout-refresh.js', error);
 }
