@@ -1,4 +1,4 @@
-/*! Patrick Huijs 2027 site scripts v1.23.0. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-18 */
+/*! Patrick Huijs 2027 site scripts v1.23.1. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-22 */
 // 00-logo-color.js
 try {
 /* LOGO COLOR: client logos are uploaded once, in black. This swaps each marked SVG image for the same SVG inline, with every fill and stroke set to currentColor, so the logo takes the text colour of its class (set natively in Webflow, hover and dark sections included). Mask and clip-path contents are left alone. The img's classes, alt text and size carry over. Runs first; window.phLogoColor resolves when all logos are swapped (the hero intro waits for it, max 1.5s). Hooks: img[data-logo-color] (put it on the logo image in each component or element). Without fetch or on an error the black image simply stays */
@@ -205,6 +205,8 @@ try {
         onSplit: function (instance) {
           var inView = heading.getBoundingClientRect().top < window.innerHeight * 0.8;
           var targets = blur ? instance.words : instance[type];
+          // Safari cuts a blurred word off at its own box (tight line height: the bottom of g, p, y). Give the box room, the negative margin keeps the layout the same
+          if (blur) gsap.set(targets, { padding: '0.3em 0.1em', margin: '-0.3em -0.1em' });
           var vars = blur
             ? { opacity: 0, x: '-0.5em', filter: 'blur(12px)', ease: 'power3.out', clearProps: 'filter,opacity,transform' }
             : { yPercent: 110, ease: 'expo.out' };
@@ -982,6 +984,9 @@ try {
         target.setAttribute('aria-label', target.textContent);
 
         var split = new SplitText(target, { type: 'words', wordsClass: 'word' });
+
+        // Safari cuts a blurred word off at its own box (tight line height: the bottom of g, p, y). Give the box room, the negative margin keeps the layout the same
+        gsap.set(split.words, { padding: '0.3em 0.1em', margin: '-0.3em -0.1em' });
 
         // Hide all the separate words from screen readers
         split.words.forEach(function (word) {

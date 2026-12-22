@@ -50,6 +50,9 @@
 
         var split = new SplitText(target, { type: 'words', wordsClass: 'word' });
 
+        // Safari cuts a blurred word off at its own box (tight line height: the bottom of g, p, y). Give the box room, the negative margin keeps the layout the same
+        gsap.set(split.words, { padding: '0.3em 0.1em', margin: '-0.3em -0.1em' });
+
         // Hide all the separate words from screen readers
         split.words.forEach(function (word) {
           word.setAttribute('aria-hidden', 'true');

@@ -58,6 +58,8 @@
         onSplit: function (instance) {
           var inView = heading.getBoundingClientRect().top < window.innerHeight * 0.8;
           var targets = blur ? instance.words : instance[type];
+          // Safari cuts a blurred word off at its own box (tight line height: the bottom of g, p, y). Give the box room, the negative margin keeps the layout the same
+          if (blur) gsap.set(targets, { padding: '0.3em 0.1em', margin: '-0.3em -0.1em' });
           var vars = blur
             ? { opacity: 0, x: '-0.5em', filter: 'blur(12px)', ease: 'power3.out', clearProps: 'filter,opacity,transform' }
             : { yPercent: 110, ease: 'expo.out' };
