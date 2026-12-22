@@ -35,3 +35,5 @@ jsDelivr minifies `site.min.js` from `dist/site.js` automatically.
 `assets/logos-framed/`: client logos in Patrick's 300x200 frames (optically balanced), fill black, recoloured on the site by the LOGO COLOR script (`00-logo-color.js`), used in the home hero logo grid.
 
 `assets/logos/`: client logos (cropped to the logo, fill black, recoloured on the site by the LOGO COLOR script), taken from the old patrickhuijs.com. Only here so Webflow can import them by URL; the site uses the copies in its Webflow assets.
+
+`assets/case-visuals/`: full website screens for the case pages, exported from Figma as SVG and tagged with `data-how-anim` hooks, animated by `37-svg-visuals.js`. The site uses the copies in its Webflow assets.
