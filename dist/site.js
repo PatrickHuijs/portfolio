@@ -1,4 +1,4 @@
-/*! Patrick Huijs 2027 site scripts v1.25.0. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-22 */
+/*! Patrick Huijs 2027 site scripts v1.26.0. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-22 */
 // 00-logo-color.js
 try {
 /* LOGO COLOR: client logos are uploaded once, in black. This swaps each marked SVG image for the same SVG inline, with every fill and stroke set to currentColor, so the logo takes the text colour of its class (set natively in Webflow, hover and dark sections included). Mask and clip-path contents are left alone. The img's classes, alt text and size carry over. Runs first; window.phLogoColor resolves when all logos are swapped (the hero intro waits for it, max 1.5s). Hooks: img[data-logo-color] (put it on the logo image in each component or element). Without fetch or on an error the black image simply stays */
@@ -4220,7 +4220,7 @@ try {
 
 // 37-svg-visuals.js
 try {
-/* SVG VISUALS: full website screens exported from Figma as SVG (e.g. the Altura case) that play like the How it works visuals. Hook: [data-svg-visual] on an Image element with an .svg asset. Shortly before it scrolls into view the SVG is fetched and placed inline; each [data-how-part] group inside it plays once when that part of the screen is in view. Hooks inside the SVG file: [data-how-anim] = "rise" | "card" | "item" | "check" | "pop" | "line" | "fade" | "cursor", [data-how-at] = start in seconds within its part, [data-how-time] = draw time of a line, [data-how-side] = side the cursor comes from (-1 left, 1 right). The SVG markup is the end state. Without GSAP, with reduced motion or if the fetch fails, the image stays as it is */
+/* SVG VISUALS: full website screens exported from Figma as SVG (e.g. the Altura case) that play like the How it works visuals. Hook: [data-svg-visual] on an Image element with an .svg asset. Shortly before it scrolls into view the SVG is fetched and placed inline; each [data-how-part] group inside it plays once when that part of the screen is in view. Hooks inside the SVG file: [data-how-anim] = "rise" | "card" | "item" | "check" | "pop" | "line" | "fade" | "cursor" | "grow", [data-how-at] = start in seconds within its part, [data-how-time] = draw time of a line, [data-how-side] = side the cursor comes from (-1 left, 1 right), [data-how-axis] = "x" | "y" | "both" and [data-how-origin] = "x y" in SVG units for grow (chart bars, areas and radars that grow from their axis). The SVG markup is the end state. Without GSAP, with reduced motion or if the fetch fails, the image stays as it is */
 (function () {
   var config = {
     start: 'top 75%',
@@ -4234,6 +4234,7 @@ try {
     pop: { scale: 0.6, duration: 0.5, ease: 'back.out(2)' },
     line: { duration: 0.8, ease: 'power2.inOut' },
     fade: { duration: 0.6, ease: 'power1.out' },
+    grow: { duration: 1, ease: 'power3.out' },
     cursor: { x: 120, y: 40, duration: 1.1, ease: 'power3.inOut' }
   };
   var uid = 0;
@@ -4289,6 +4290,14 @@ try {
       };
     } else if (type === 'item') {
       from.opacity = c.opacity;
+    } else if (type === 'grow') {
+      var axis = (el.getAttribute('data-how-axis') || 'both').trim().toLowerCase();
+      var origin = (el.getAttribute('data-how-origin') || '').trim();
+      from = {};
+      if (axis !== 'y') { from.scaleX = 0; to.scaleX = 1; }
+      if (axis !== 'x') { from.scaleY = 0; to.scaleY = 1; }
+      if (origin) from.svgOrigin = origin; else from.transformOrigin = '50% 50%';
+      delete to.opacity;
     } else if (type === 'cursor') {
       from.x = c.x * number(el, 'data-how-side', 1);
       from.y = c.y;
