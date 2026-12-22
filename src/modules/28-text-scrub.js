@@ -1,9 +1,10 @@
-/* TEXT SCRUB: paragraph starts greyed out and fills in letter by letter, tied to the scroll position. Hooks: [data-text-scrub] (any value except "false", "no", "0" or "none"). Optional: [data-text-scrub-start] (ScrollTrigger start, default "top 85%"), [data-text-scrub-end] (default "bottom 55%"). Used on the Approach page opening and closing paragraphs. Skipped with prefers-reduced-motion or without GSAP, ScrollTrigger and SplitText (text then stays fully visible) */
+/* TEXT SCRUB: paragraph starts greyed out and fills in letter by letter, tied to the scroll position. Hooks: [data-text-scrub] (any value except "false", "no", "0" or "none"). Optional: [data-text-scrub-start] (ScrollTrigger start, default "top 85%"), [data-text-scrub-end] (default "bottom 55%"), and [data-text-scrub-start-mobile] / [data-text-scrub-end-mobile] to override them up to 767px wide. Used on the Approach page opening and closing paragraphs. Skipped with prefers-reduced-motion or without GSAP, ScrollTrigger and SplitText (text then stays fully visible) */
 (function () {
   var config = {
     fromOpacity: 0.2,
     start: 'top 85%',
-    end: 'bottom 55%'
+    end: 'bottom 55%',
+    mobile: '(max-width: 767px)'
   };
 
   function isOff(value) {
@@ -13,6 +14,14 @@
   function attr(el, name, fallback) {
     var value = (el.getAttribute(name) || '').trim();
     return value || fallback;
+  }
+
+  // Mobile value first (when set), then the general value, then the default. Functions, so ScrollTrigger reads them again on resize
+  function position(el, name, fallback) {
+    return function () {
+      var general = attr(el, name, fallback);
+      return window.matchMedia(config.mobile).matches ? attr(el, name + '-mobile', general) : general;
+    };
   }
 
   function init() {
@@ -44,8 +53,8 @@
               stagger: 0.1,
               scrollTrigger: {
                 trigger: el,
-                start: attr(el, 'data-text-scrub-start', config.start),
-                end: attr(el, 'data-text-scrub-end', config.end),
+                start: position(el, 'data-text-scrub-start', config.start),
+                end: position(el, 'data-text-scrub-end', config.end),
                 scrub: true
               }
             }
