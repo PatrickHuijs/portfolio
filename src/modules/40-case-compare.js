@@ -2,7 +2,7 @@
 (function () {
   var config = {
     start: 'top 60%',
-    first: 1.2,   // seconds the old page shows before the notes
+    first: 0.8,   // seconds the old page shows before the notes
     hold: 2.2,    // seconds to read after the last note
     fade: 0.9,
     fadeNotes: 0.4
