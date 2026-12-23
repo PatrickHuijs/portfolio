@@ -1,4 +1,4 @@
-/*! Patrick Huijs 2027 site scripts v1.29.0. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-23 */
+/*! Patrick Huijs 2027 site scripts v1.30.0. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-23 */
 // 00-logo-color.js
 try {
 /* LOGO COLOR: client logos are uploaded once, in black. This swaps each marked SVG image for the same SVG inline, with every fill and stroke set to currentColor, so the logo takes the text colour of its class (set natively in Webflow, hover and dark sections included). Mask and clip-path contents are left alone. The img's classes, alt text and size carry over. Runs first; window.phLogoColor resolves when all logos are swapped (the hero intro waits for it, max 1.5s). Hooks: img[data-logo-color] (put it on the logo image in each component or element). Without fetch or on an error the black image simply stays */
@@ -4391,6 +4391,9 @@ try {
     images.forEach(function (img) { observer.observe(img); });
   }
 
+  // Shared with CASE COMPARE, which plays its own SVG
+  window.phSvgVisuals = { inline: inline, add: add };
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
   } else {
@@ -4450,4 +4453,303 @@ try {
 })();
 } catch (error) {
   console.error('[ph-site] 38-layout-refresh.js', error);
+}
+
+// 39-case-hero.js
+try {
+/* CASE HERO: the image at the top of a case page becomes a short scene. It starts zoomed in on the client's headline, the page builds itself up and the camera pulls back until the whole screen is visible. Hook: [data-case-hero="URL"] on the wrapper of the hero image (position relative, overflow hidden); the URL is an SVG file with the layers of the scene, the image inside the wrapper is the end frame. The intro (headline, text, buttons) plays when the top of the image comes in view, the rest once enough of it is visible. In the SVG file, on <svg>: viewBox = the end frame, [data-camera] = "x y width" where the camera starts, [data-camera-at] / [data-camera-time] = start and duration in seconds, [data-screen] = colour behind the scene while it loads. On each layer (<image>, or <rect> for a frosted panel): [data-part] = "intro" | "build", [data-anim] = one or more of "rise" | "drop" | "mask" | "reveal" | "slide" | "pop" | "zoom" | "wipe" | "grow", [data-at] = start in seconds within its part, one per animation, [data-radius] = corner radius, [data-glass] = blur behind the panel. All sizes in viewBox units. Without GSAP, with reduced motion or if the file fails to load, the image stays as it is */
+(function () {
+  var config = {
+    intro: 'top 92%',
+    build: 'top 58%',
+    handover: 1.05 // the camera can start this many seconds into the intro
+  };
+
+  function number(el, name, fallback) {
+    var value = parseFloat(el.getAttribute(name));
+    return isNaN(value) ? fallback : value;
+  }
+
+  var animations = {
+    rise: function (tl, el, at) {
+      tl.fromTo(el, { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power3.out' }, at);
+    },
+    drop: function (tl, el, at) {
+      tl.fromTo(el, { autoAlpha: 0, y: -24 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power3.out' }, at);
+    },
+    mask: function (tl, el, at) {
+      tl.fromTo(el.firstChild, { yPercent: 110 }, { yPercent: 0, duration: 1, ease: 'power4.out' }, at);
+    },
+    reveal: function (tl, el, at, radius) {
+      tl.fromTo(el,
+        { clipPath: 'inset(100% 0% 0% 0% round ' + radius + 'px)' },
+        { clipPath: 'inset(0% 0% 0% 0% round ' + radius + 'px)', duration: 1.4, ease: 'power3.inOut' }, at);
+      tl.fromTo(el.firstChild, { scale: 1.25 }, { scale: 1, duration: 2, ease: 'power3.out' }, at + 0.2);
+    },
+    slide: function (tl, el, at) {
+      tl.fromTo(el, { autoAlpha: 0, y: 90 }, { autoAlpha: 1, y: 0, duration: 1, ease: 'power4.out' }, at);
+    },
+    pop: function (tl, el, at) {
+      tl.fromTo(el, { autoAlpha: 0, y: 40, scale: 0.85 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.7, ease: 'power3.out' }, at);
+    },
+    zoom: function (tl, el, at) {
+      tl.fromTo(el, { scale: 0 }, { scale: 1, duration: 0.6, ease: 'back.out(2)' }, at);
+    },
+    wipe: function (tl, el, at) {
+      tl.fromTo(el, { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.3, ease: 'power2.inOut' }, at);
+    },
+    grow: function (tl, el, at) {
+      tl.fromTo(el, { scaleX: 0, transformOrigin: '0% 50%' }, { scaleX: 1, duration: 0.55, ease: 'power2.out' }, at);
+    }
+  };
+
+  function createLayer(node) {
+    var el = document.createElement('div');
+    var radius = number(node, 'data-radius', 0);
+    el.setAttribute('data-case-hero-layer', node.getAttribute('data-layer') || '');
+    el.style.cssText = 'position:absolute;overflow:hidden;padding:0;' +
+      'left:' + number(node, 'x', 0) + 'px;top:' + number(node, 'y', 0) + 'px;' +
+      'width:' + number(node, 'width', 0) + 'px;height:' + number(node, 'height', 0) + 'px;' +
+      (radius ? 'border-radius:' + radius + 'px;' : '');
+    var src = node.getAttribute('href');
+    if (src) {
+      var img = document.createElement('img');
+      img.alt = '';
+      img.src = src;
+      img.style.cssText = 'display:block;width:100%;height:100%;max-width:none;object-fit:fill';
+      el.appendChild(img);
+    } else {
+      var glass = 'blur(' + number(node, 'data-glass', 0) + 'px)';
+      el.style.background = 'rgba(255,255,255,' + number(node, 'fill-opacity', 1) + ')';
+      el.style.webkitBackdropFilter = glass;
+      el.style.backdropFilter = glass;
+    }
+    return el;
+  }
+
+  function build(wrapper, text) {
+    var svg = new DOMParser().parseFromString(text, 'image/svg+xml').documentElement;
+    var box = (svg.getAttribute('viewBox') || '').split(/[\s,]+/).map(Number);
+    var from = (svg.getAttribute('data-camera') || '').split(/[\s,]+/).map(Number);
+    var nodes = Array.prototype.slice.call(svg.querySelectorAll('[data-layer]'));
+    if (box.length !== 4 || from.length !== 3 || !nodes.length) return Promise.reject();
+
+    var stage = document.createElement('div');
+    stage.setAttribute('aria-hidden', 'true');
+    stage.style.cssText = 'position:absolute;inset:0;overflow:hidden;padding:0';
+    var scene = document.createElement('div');
+    scene.style.cssText = 'position:absolute;left:0;top:0;padding:0;transform-origin:0 0;width:' + box[2] + 'px;height:' + box[3] + 'px';
+    stage.appendChild(scene);
+
+    var intro = gsap.timeline({ paused: true });
+    var rest = gsap.timeline({ paused: true });
+    var camera = { x: from[0], y: from[1], width: from[2] };
+
+    function place() {
+      var scale = wrapper.clientWidth / camera.width;
+      scene.style.transform = 'scale(' + scale + ') translate(' + -camera.x + 'px,' + -camera.y + 'px)';
+    }
+
+    nodes.forEach(function (node) {
+      var el = createLayer(node);
+      scene.appendChild(el);
+      var tl = (node.getAttribute('data-part') || '').trim().toLowerCase() === 'intro' ? intro : rest;
+      var starts = (node.getAttribute('data-at') || '').trim().split(/\s+/);
+      (node.getAttribute('data-anim') || '').trim().toLowerCase().split(/\s+/).forEach(function (name, i) {
+        if (animations[name]) animations[name](tl, el, parseFloat(starts[i]) || 0, number(node, 'data-radius', 0));
+      });
+    });
+
+    rest.to(camera, {
+      x: box[0],
+      y: box[1],
+      width: box[2],
+      duration: number(svg, 'data-camera-time', 2.3),
+      ease: 'power3.inOut',
+      onUpdate: place
+    }, number(svg, 'data-camera-at', 0));
+
+    var images = Array.prototype.slice.call(scene.querySelectorAll('img'));
+    return Promise.all(images.map(function (img) { return img.decode(); })).then(function () {
+      wrapper.appendChild(stage);
+      // Render every start state before the first frame
+      intro.progress(1).progress(0);
+      rest.progress(1).progress(0);
+      place();
+      if (window.ResizeObserver) new ResizeObserver(place).observe(wrapper);
+      else window.addEventListener('resize', place);
+
+      var visible = false;
+      var ready = false;
+      function go() { if (visible && ready) rest.play(); }
+      intro.call(function () { ready = true; go(); }, null, config.handover);
+
+      ScrollTrigger.create({ trigger: wrapper, start: config.intro, once: true, onEnter: function () { intro.play(); } });
+      ScrollTrigger.create({ trigger: wrapper, start: config.build, once: true, onEnter: function () { visible = true; go(); } });
+    });
+  }
+
+  function init() {
+    if (!window.gsap || !window.ScrollTrigger || !window.fetch || !window.DOMParser) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    gsap.registerPlugin(ScrollTrigger);
+
+    document.querySelectorAll('[data-case-hero]').forEach(function (wrapper) {
+      var url = (wrapper.getAttribute('data-case-hero') || '').trim();
+      var img = wrapper.querySelector('img');
+      if (!url || !img || wrapper.dataset.caseHeroReady) return;
+      wrapper.dataset.caseHeroReady = 'true';
+      // The end frame waits, so it never flashes before the scene starts
+      img.style.opacity = '0';
+      function show() { img.style.opacity = ''; }
+      fetch(url)
+        .then(function (response) { return response.ok ? response.text() : Promise.reject(); })
+        .then(function (text) {
+          var screen = /data-screen="([^"]+)"/.exec(text);
+          if (screen) wrapper.style.backgroundColor = screen[1];
+          return build(wrapper, text);
+        })
+        .then(show, show);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+} catch (error) {
+  console.error('[ph-site] 39-case-hero.js', error);
+}
+
+// 40-case-compare.js
+try {
+/* CASE COMPARE: before and after of a client's homepage in three steps: the old page, the old page with handwritten notes, the new page. When it scrolls into view it plays once by itself: the old page, the notes write themselves one by one, then the new page fades in over it. The toggle at the top switches by hand, which stops the automatic play. Hooks: [data-case-compare] (wrapper) with inside it a COMPARE TOGGLE ([data-toggle-init]) whose buttons have [data-case-step] = "old" | "notes" | "new", [data-case-image="new"] (image on top of the old one) and [data-case-image="notes"] (Image element with the notes as .svg; its parts use the hooks of SVG VISUALS: [data-how-anim], [data-how-at], [data-how-time]). On the page itself the new homepage is the selected step, so without scripts the result shows. With reduced motion the toggle switches without animation and nothing plays by itself */
+(function () {
+  var config = {
+    start: 'top 60%',
+    first: 1.2,   // seconds the old page shows before the notes
+    hold: 2.2,    // seconds to read after the last note
+    fade: 0.9,
+    fadeNotes: 0.4
+  };
+
+  function init() {
+    if (!window.gsap) return;
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    document.querySelectorAll('[data-case-compare]').forEach(function (root) {
+      var toggle = root.querySelector('[data-toggle-init]');
+      var buttons = Array.prototype.slice.call(root.querySelectorAll('[data-case-step]'));
+      var next = root.querySelector('[data-case-image="new" i]');
+      var notes = root.querySelector('[data-case-image="notes" i]');
+      if (!toggle || !next || !notes || buttons.length < 2 || root.dataset.caseCompareReady) return;
+      root.dataset.caseCompareReady = 'true';
+
+      var writing = null; // timeline of the notes, once the file is in
+      var write = null;   // makes a fresh timeline, so every play starts with an empty page
+      var step = 'new';
+      var auto = null;
+      var played = false;
+
+      function nameOf(btn) {
+        return (btn.getAttribute('data-case-step') || '').trim().toLowerCase();
+      }
+
+      function select(name) {
+        buttons.forEach(function (btn) { if (nameOf(btn) === name) btn.click(); });
+      }
+
+      function show(name, motion) {
+        if (name === step) return;
+        step = name;
+        gsap.to(next, { autoAlpha: name === 'new' ? 1 : 0, duration: motion ? config.fade : 0, ease: 'power2.inOut', overwrite: true });
+        gsap.to(notes, { autoAlpha: name === 'notes' ? 1 : 0, duration: motion && name !== 'notes' ? config.fadeNotes : 0, overwrite: true });
+        if (writing) {
+          if (name !== 'notes') {
+            writing.pause();
+          } else {
+            writing.kill();
+            writing = write();
+            if (motion) writing.play();
+            else writing.progress(1);
+          }
+        }
+      }
+
+      // The toggle has its own script (click, arrow keys); this follows whichever button is selected
+      new MutationObserver(function () {
+        var active = buttons.filter(function (btn) { return btn.hasAttribute('data-toggle-active'); })[0];
+        if (active) show(nameOf(active), !reduce);
+      }).observe(toggle, { attributes: true, subtree: true, attributeFilter: ['data-toggle-active'] });
+
+      if (reduce) {
+        gsap.set(notes, { autoAlpha: 0 });
+        return;
+      }
+
+      gsap.set([next, notes], { autoAlpha: 0 });
+      step = 'old';
+      select('old');
+
+      function stop() {
+        if (auto) auto.kill();
+        auto = null;
+        played = true;
+      }
+      toggle.addEventListener('pointerdown', stop);
+      toggle.addEventListener('keydown', stop);
+
+      function play() {
+        if (played || !window.ScrollTrigger) return;
+        gsap.registerPlugin(ScrollTrigger);
+        ScrollTrigger.create({
+          trigger: root,
+          start: config.start,
+          once: true,
+          onEnter: function () {
+            if (played) return;
+            auto = gsap.timeline();
+            auto.call(select, ['notes'], config.first);
+            auto.call(select, ['new'], config.first + (writing ? writing.duration() : 1.5) + config.hold);
+          }
+        });
+      }
+
+      var tools = window.phSvgVisuals;
+      var url = notes.currentSrc || notes.src || '';
+      if (!tools || !window.fetch || !/\.svg(\?|$)/i.test(url)) {
+        play();
+        return;
+      }
+      fetch(url)
+        .then(function (response) { return response.ok ? response.text() : Promise.reject(); })
+        .then(function (text) {
+          var svg = tools.inline(notes, text);
+          if (!svg) return;
+          gsap.set(svg, { autoAlpha: step === 'notes' ? 1 : 0 });
+          notes.parentNode.replaceChild(svg, notes);
+          notes = svg;
+          write = function () {
+            var tl = gsap.timeline({ paused: true });
+            svg.querySelectorAll('[data-how-anim]').forEach(function (el) { tools.add(tl, el); });
+            return tl;
+          };
+          writing = write();
+          if (step === 'notes') writing.play();
+        })
+        .catch(function () {})
+        .then(play);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+} catch (error) {
+  console.error('[ph-site] 40-case-compare.js', error);
 }

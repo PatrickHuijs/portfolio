@@ -37,3 +37,5 @@ jsDelivr minifies `site.min.js` from `dist/site.js` automatically.
 `assets/logos/`: client logos (cropped to the logo, fill black, recoloured on the site by the LOGO COLOR script), taken from the old patrickhuijs.com. Only here so Webflow can import them by URL; the site uses the copies in its Webflow assets.
 
 `assets/case-visuals/`: full website screens for the case pages, exported from Figma as SVG and tagged with `data-how-anim` hooks, animated by `37-svg-visuals.js`. The site uses the copies in its Webflow assets.
+
+`smarteeva-case-hero-layers.svg` holds the layers of the Smarteeva hero scene for `39-case-hero.js` (hooks explained there); `smarteeva-homepage-notes.svg` holds the handwritten notes for `40-case-compare.js`.

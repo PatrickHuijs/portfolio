@@ -149,6 +149,9 @@
     images.forEach(function (img) { observer.observe(img); });
   }
 
+  // Shared with CASE COMPARE, which plays its own SVG
+  window.phSvgVisuals = { inline: inline, add: add };
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
   } else {
