@@ -1,4 +1,4 @@
-/* SVG VISUALS: full website screens exported from Figma as SVG (e.g. the Altura case) that play like the How it works visuals. Hook: [data-svg-visual] on an Image element with an .svg asset. Shortly before it scrolls into view the SVG is fetched and placed inline; each [data-how-part] group inside it plays once when that part of the screen is in view. Hooks inside the SVG file: [data-how-anim] = "rise" | "card" | "item" | "check" | "pop" | "line" | "fade" | "cursor" | "grow" | "wipe" | "press", [data-how-at] = start in seconds within its part, [data-how-time] = draw time of a line or wipe (text that writes itself from left to right), [data-how-x] / [data-how-y] = where a cursor comes from, in SVG units, [data-how-side] = side the cursor comes from (-1 left, 1 right), [data-how-axis] = "x" | "y" | "both" and [data-how-origin] = "x y" in SVG units for grow (chart bars, areas and radars that grow from their axis). The SVG markup is the end state. Without GSAP, with reduced motion or if the fetch fails, the image stays as it is */
+/* SVG VISUALS: full website screens exported from Figma as SVG (e.g. the Altura case) that play like the How it works visuals. Hook: [data-svg-visual] on an Image element with an .svg asset. Shortly before it scrolls into view the SVG is fetched and placed inline; each [data-how-part] group inside it plays once when that part of the screen is in view. Hooks inside the SVG file: [data-how-anim] = "rise" | "card" | "item" | "check" | "pop" | "line" | "fade" | "cursor" | "grow" | "wipe" | "press", [data-how-at] = start in seconds within its part, [data-how-time] = draw time of a line, wipe (text that writes itself from left to right) or grow, [data-how-dir] = "down" for a wipe from top to bottom, [data-how-x] / [data-how-y] = where a cursor comes from, in SVG units, [data-how-side] = side the cursor comes from (-1 left, 1 right), [data-how-axis] = "x" | "y" | "both" and [data-how-origin] = "x y" in SVG units for grow (chart bars, areas and radars that grow from their axis). The SVG markup is the end state. Without GSAP, with reduced motion or if the fetch fails, the image stays as it is */
 (function () {
   var config = {
     start: 'top 75%',
@@ -63,9 +63,10 @@
       return;
     }
     if (type === 'wipe') {
-      from = { clipPath: 'inset(-20% 103% -20% -2%)' };
+      var down = (el.getAttribute('data-how-dir') || '').trim().toLowerCase() === 'down';
+      from = { clipPath: down ? 'inset(-2% -20% 103% -20%)' : 'inset(-20% 103% -20% -2%)' };
       to = {
-        clipPath: 'inset(-20% -2% -20% -2%)',
+        clipPath: down ? 'inset(-2% -20% -2% -20%)' : 'inset(-20% -2% -20% -2%)',
         duration: number(el, 'data-how-time', c.duration),
         ease: c.ease,
         clearProps: 'clipPath'
@@ -88,6 +89,7 @@
       from = {};
       if (axis !== 'y') { from.scaleX = 0; to.scaleX = 1; }
       if (axis !== 'x') { from.scaleY = 0; to.scaleY = 1; }
+      to.duration = number(el, 'data-how-time', c.duration);
       if (origin) from.svgOrigin = origin; else from.transformOrigin = '50% 50%';
       delete to.opacity;
     } else if (type === 'cursor') {

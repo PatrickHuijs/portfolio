@@ -38,4 +38,4 @@ jsDelivr minifies `site.min.js` from `dist/site.js` automatically.
 
 `assets/case-visuals/`: full website screens for the case pages, exported from Figma as SVG and tagged with `data-how-anim` hooks, animated by `37-svg-visuals.js`. The site uses the copies in its Webflow assets.
 
-`smarteeva-case-hero-layers.svg` holds the layers of the Smarteeva hero scene for `39-case-hero.js` (hooks explained there); `smarteeva-homepage-notes.svg` holds the handwritten notes for `40-case-compare.js`.
+`smarteeva-case-hero-layers.svg` holds the layers of the Smarteeva hero scene for `39-case-hero.js` (hooks explained there); `smarteeva-homepage-notes.svg` holds the handwritten notes for `40-case-compare.js`. The other `smarteeva-*.svg` files are product visuals: sharp images and shapes in layers, played by `37-svg-visuals.js` (or by `40-case-compare.js` for `smarteeva-product-after.svg`).
