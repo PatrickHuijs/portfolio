@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2624 1798">
-<defs><filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="46" stdDeviation="30" flood-color="#1a2952" flood-opacity=".16"/></filter><clipPath id="window"><rect x="169" y="169" width="2286" height="1460.5" rx="20"/></clipPath></defs>
+<defs><filter id="shadow" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="30"/></filter><clipPath id="window"><rect x="169" y="169" width="2286" height="1460.5" rx="20"/></clipPath></defs>
 <g data-how-part="1"><rect x="0.00" y="0.00" width="2624.00" height="1798.50" rx="0" fill="#d3e3f6"/>
-<rect x="169" y="169" width="2286" height="1460.5" rx="20" fill="#f2f7ff" filter="url(#shadow)"/>
+<rect x="169.0" y="215.0" width="2286.0" height="1460.5" rx="20" fill="#1a2952" opacity="0.16" filter="url(#shadow)"/>
 <g clip-path="url(#window)"><g transform="translate(169 169) scale(1.5875)">
 <rect x="0.00" y="0.00" width="1440.00" height="920.00" rx="0" fill="#e3ebf6"/>
 <rect x="728.00" y="32.00" width="680.00" height="856.00" rx="20" fill="#f2f7ff"/>
