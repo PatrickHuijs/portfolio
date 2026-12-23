@@ -1,4 +1,4 @@
-/*! Patrick Huijs 2027 site scripts v1.28.0. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-23 */
+/*! Patrick Huijs 2027 site scripts v1.29.0. Source: github.com/PatrickHuijs/portfolio (src/modules). Built 2026-12-23 */
 // 00-logo-color.js
 try {
 /* LOGO COLOR: client logos are uploaded once, in black. This swaps each marked SVG image for the same SVG inline, with every fill and stroke set to currentColor, so the logo takes the text colour of its class (set natively in Webflow, hover and dark sections included). Mask and clip-path contents are left alone. The img's classes, alt text and size carry over. Runs first; window.phLogoColor resolves when all logos are swapped (the hero intro waits for it, max 1.5s). Hooks: img[data-logo-color] (put it on the logo image in each component or element). Without fetch or on an error the black image simply stays */
@@ -2067,6 +2067,25 @@ try {
       if (ghost.getAttribute('data-nav-ghost') !== other) ghost.setAttribute('data-nav-ghost', other);
     }
 
+    // A light block that starts or ends sideways inside the item (e.g. the hero image of a case page behind the logo on a dark hero): the item stays white and its dark copy shows only over the light blocks
+    function corner(item, ghost, r) {
+      var hits = lights.map(function (el) { return el.getBoundingClientRect(); }).filter(function (l) {
+        return l.left < r.right && l.right > r.left && l.top < r.bottom && l.bottom > r.top;
+      });
+      var sideways = hits.some(function (l) { return l.left > r.left + 0.5 || l.right < r.right - 0.5; });
+      if (!sideways) return false;
+      if (item.hasAttribute('data-nav-theme')) item.removeAttribute('data-nav-theme');
+      ghost.style.clipPath = 'path("' + hits.map(function (l) {
+        var x1 = (Math.max(l.left, r.left) - r.left).toFixed(2);
+        var x2 = (Math.min(l.right, r.right) - r.left).toFixed(2);
+        var y1 = (Math.max(l.top, r.top) - r.top).toFixed(2);
+        var y2 = (Math.min(l.bottom, r.bottom) - r.top).toFixed(2);
+        return 'M' + x1 + ' ' + y1 + 'H' + x2 + 'V' + y2 + 'H' + x1 + 'Z';
+      }).join('') + '")';
+      if (ghost.getAttribute('data-nav-ghost') !== 'light') ghost.setAttribute('data-nav-ghost', 'light');
+      return true;
+    }
+
     function check() {
       ticking = false;
       var bar = nav.getBoundingClientRect();
@@ -2076,6 +2095,7 @@ try {
 
       items.forEach(function (item, index) {
         var r = item.getBoundingClientRect();
+        if (theme === 'dark' && corner(item, ghosts[index], r)) return;
         if (lights.length) {
           var over = lights.some(function (el) { return covers(el, r.left + r.width / 2, y); });
           if (over && !item.hasAttribute('data-nav-theme')) item.setAttribute('data-nav-theme', 'light');

@@ -76,6 +76,25 @@
       if (ghost.getAttribute('data-nav-ghost') !== other) ghost.setAttribute('data-nav-ghost', other);
     }
 
+    // A light block that starts or ends sideways inside the item (e.g. the hero image of a case page behind the logo on a dark hero): the item stays white and its dark copy shows only over the light blocks
+    function corner(item, ghost, r) {
+      var hits = lights.map(function (el) { return el.getBoundingClientRect(); }).filter(function (l) {
+        return l.left < r.right && l.right > r.left && l.top < r.bottom && l.bottom > r.top;
+      });
+      var sideways = hits.some(function (l) { return l.left > r.left + 0.5 || l.right < r.right - 0.5; });
+      if (!sideways) return false;
+      if (item.hasAttribute('data-nav-theme')) item.removeAttribute('data-nav-theme');
+      ghost.style.clipPath = 'path("' + hits.map(function (l) {
+        var x1 = (Math.max(l.left, r.left) - r.left).toFixed(2);
+        var x2 = (Math.min(l.right, r.right) - r.left).toFixed(2);
+        var y1 = (Math.max(l.top, r.top) - r.top).toFixed(2);
+        var y2 = (Math.min(l.bottom, r.bottom) - r.top).toFixed(2);
+        return 'M' + x1 + ' ' + y1 + 'H' + x2 + 'V' + y2 + 'H' + x1 + 'Z';
+      }).join('') + '")';
+      if (ghost.getAttribute('data-nav-ghost') !== 'light') ghost.setAttribute('data-nav-ghost', 'light');
+      return true;
+    }
+
     function check() {
       ticking = false;
       var bar = nav.getBoundingClientRect();
@@ -85,6 +104,7 @@
 
       items.forEach(function (item, index) {
         var r = item.getBoundingClientRect();
+        if (theme === 'dark' && corner(item, ghosts[index], r)) return;
         if (lights.length) {
           var over = lights.some(function (el) { return covers(el, r.left + r.width / 2, y); });
           if (over && !item.hasAttribute('data-nav-theme')) item.setAttribute('data-nav-theme', 'light');
